@@ -9,11 +9,11 @@ COPY package-lock.json /app/package-lock.json
 RUN npm install
 COPY . /app
 
-RUN npx --yes esbuild $(find . -path ./node_modules -prune -o -name "*.ts" -print) --outdir=dist --platform=node --format=cjs
+RUN npx --yes esbuild index.ts --outfile=index.js --platform=node --format=cjs
 
 VOLUME [ "/app/credentials" ]
 VOLUME [ "/app/instances" ]
 VOLUME [ "/app/logs" ]
 VOLUME [ "/app/maps" ]
 
-CMD ["node", "dist/index.js"]
+CMD ["node", "index.js"]
