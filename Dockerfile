@@ -14,4 +14,5 @@ VOLUME [ "/app/instances" ]
 VOLUME [ "/app/logs" ]
 VOLUME [ "/app/maps" ]
 
-CMD ["npm", "start"]
+RUN npx tsc
+CMD ["node", "dist/index.js"]
