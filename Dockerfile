@@ -9,8 +9,6 @@ COPY package-lock.json /app/package-lock.json
 RUN npm install
 COPY . /app
 
-RUN npx --yes esbuild index.ts --outfile=index.js --platform=node --format=cjs
-
 VOLUME [ "/app/credentials" ]
 VOLUME [ "/app/instances" ]
 VOLUME [ "/app/logs" ]
