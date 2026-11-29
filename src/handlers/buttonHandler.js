@@ -686,6 +686,7 @@ module.exports = async (client, interaction) => {
             server.switches[ids.entityId].reachable = true;
             client.setInstance(guildId, instance);
         }
+        require('../panel/PanelBridge.js').requestSync(guildId);
 
         if (instance.generalSettings.smartSwitchNotifyInGameWhenChangedFromDiscord) {
             const user = interaction.user.username;

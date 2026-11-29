@@ -9,9 +9,12 @@ COPY package-lock.json /app/package-lock.json
 RUN npm install
 COPY . /app
 
+EXPOSE 3010
+
 VOLUME [ "/app/credentials" ]
 VOLUME [ "/app/instances" ]
 VOLUME [ "/app/logs" ]
 VOLUME [ "/app/maps" ]
+VOLUME [ "/app/data" ]
 
 CMD ["npm", "start"]

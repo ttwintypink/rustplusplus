@@ -22,6 +22,7 @@ const CommandHandler = require('../handlers/inGameCommandHandler.js');
 const Constants = require('../util/constants.js');
 const DiscordMessages = require('../discordTools/discordMessages.js');
 const InGameChatHandler = require('../handlers/inGameChatHandler.js');
+const PanelBridge = require('../panel/PanelBridge.js');
 const SmartSwitchGroupHandler = require('../handlers/smartSwitchGroupHandler.js');
 const TeamChatHandler = require("../handlers/teamChatHandler.js");
 const TeamHandler = require('../handlers/teamHandler.js');
@@ -66,6 +67,7 @@ async function messageBroadcastTeamChanged(rustplus, client, message) {
     const changed = rustplus.team.isLeaderSteamIdChanged(message.broadcast.teamChanged.teamInfo);
     rustplus.team.updateTeam(message.broadcast.teamChanged.teamInfo);
     if (changed) rustplus.updateLeaderRustPlusLiteInstance();
+    PanelBridge.requestSync(rustplus.guildId);
 }
 
 async function messageBroadcastTeamMessage(rustplus, client, message) {
@@ -126,15 +128,21 @@ async function messageBroadcastEntityChanged(rustplus, client, message) {
     const instance = client.getInstance(rustplus.guildId);
     const entityId = message.broadcast.entityChanged.entityId;
 
+    /* Состояние в instance обновляется синхронно в начале обработчиков,
+       поэтому панель получает патч сразу, а второй раз - после завершения (Discord, запросы к серверу) */
+    PanelBridge.requestSync(rustplus.guildId);
+
     if (instance.serverList[rustplus.serverId].switches.hasOwnProperty(entityId)) {
-        messageBroadcastEntityChangedSmartSwitch(rustplus, client, message);
+        await messageBroadcastEntityChangedSmartSwitch(rustplus, client, message);
     }
     else if (instance.serverList[rustplus.serverId].alarms.hasOwnProperty(entityId)) {
-        messageBroadcastEntityChangedSmartAlarm(rustplus, client, message);
+        await messageBroadcastEntityChangedSmartAlarm(rustplus, client, message);
     }
     else if (instance.serverList[rustplus.serverId].storageMonitors.hasOwnProperty(entityId)) {
-        messageBroadcastEntityChangedStorageMonitor(rustplus, client, message);
+        await messageBroadcastEntityChangedStorageMonitor(rustplus, client, message);
     }
+
+    PanelBridge.requestSync(rustplus.guildId);
 }
 
 async function messageBroadcastCameraRays(rustplus, client, message) {

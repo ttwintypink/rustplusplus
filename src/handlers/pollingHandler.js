@@ -51,6 +51,7 @@ module.exports = {
 
         await module.exports.handlers(rustplus, client, info, mapMarkers, teamInfo, time);
         rustplus.isFirstPoll = false;
+        require('../panel/PanelBridge.js').requestSync(rustplus.guildId);
     },
 
     handlers: async function (rustplus, client, info, mapMarkers, teamInfo, time) {

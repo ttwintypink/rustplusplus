@@ -62,11 +62,38 @@ The bot ships with a built-in **web panel** — no extra hosting needed. While t
 
 What you get (live sync **Web Panel + Discord + Rust+**):
 
-* Real-time server status: players, queue, map size and seed, connection state.
-* Live event feed: Cargo Ship, Patrol Helicopter, Chinook 47, explosions, smart alarm triggers.
+* Real-time server status: players, queue, map size and seed, wipe time, connection state.
+* Live event feed: Cargo Ship, Patrol Helicopter, Chinook 47, oil rig crates, traveling vendor, explosions, smart alarm triggers.
 * Team list: online / offline / alive, team leader.
 * Smart devices: toggle switches right from the panel, storage monitor expiry.
-* Chat: send messages to the in-game team chat from the browser (the `[MF CLNX]` tag is added automatically, same as Discord).
+* Chat: the in-game team chat, the Discord `teamchat` channel and the panel are one chat. Messages sent from the panel are posted in-game (the `[MF CLNX]` tag is added automatically) **and** mirrored into Discord.
+* **Instant sync**: every change (a switch toggled in Discord, in-game or in the panel, an alarm, a team change, a game event) is pushed to the panel within ~50 ms. A 3 second background poll only acts as a safety net.
+* **Password gate**: the site asks for a password (default `MF-CLNX`, change it with `PANEL_PASSWORD`). After the first successful login the device is remembered (a long-lived session token is stored, never the password itself). Failed attempts are rate-limited.
+* **New design** with server card (players, wipe age, map), smart devices, team, event feed, chat, sound / browser notifications for alarms and raids. The previous compiled UI is still available at `/classic`.
+* **Shared clan timers**: any player starts a timer (raid, cargo, upkeep...), everybody sees it, it fires in the panel *and* in the in-game team chat, and survives bot restarts.
+* **Calculators** (`/tools/`, also linked from the panel):
+  * *Raid calculator*: what to use, how much, total sulfur, time, with a safety reserve, plus "do I have enough" against your stock.
+  * *Craft calculator*: raw materials, intermediate crafts, workbench level, time.
+  * *Stock*: type what you have (`сера 5000, порох 2000, уголь 8к`), see how many rockets / C4 / satchels / ammo you can make, what is missing and a step-by-step crafting order.
+  * Results can be copied, shared as a link or sent to the in-game team chat.
+
+The calculator data is generated from the bundled RustLabs tables. After updating `src/staticFiles` run:
+
+    $ npm run build:tools
+
+### Surviving redeploys (database)
+
+The bot keeps its state (servers, smart devices, settings, FCM credentials, panel sessions and timers) in JSON files. Hosts with an ephemeral disk wipe them on every deploy. Set `DATABASE_URL` (any PostgreSQL) and the bot mirrors those files into the database: on start it **restores them before logging in to Discord**, afterwards it saves changes every few seconds and on shutdown (SIGTERM). Without `DATABASE_URL` nothing changes (files/volumes as before).
+
+| Variable | Meaning |
+|---|---|
+| `DATABASE_URL` | `postgres://user:password@host:5432/db` |
+| `DATABASE_SSL` | `true` for hosted databases that require TLS (auto when the URL has `sslmode=require`) |
+| `PERSIST_INTERVAL_MS` | how often changes are saved, default `5000` |
+| `PANEL_PASSWORD` | website password, default `MF-CLNX` |
+| `PANEL_TRUST_PROXY` | `true` when behind a reverse proxy (uses `X-Forwarded-For` for the login rate limit) |
+
+Safety: while the restore has not succeeded, nothing is written to the database, so an empty fresh state can never overwrite the saved one.
 
 ### Panel environment variables
 
@@ -74,11 +101,11 @@ What you get (live sync **Web Panel + Discord + Rust+**):
 |---|---|---|
 | `PANEL_PORT` | `3010` | Port the panel listens on |
 | `PANEL_HOST` | `0.0.0.0` | Bind address |
-| `PANEL_TOKEN` | *(empty)* | Access token. **Strongly recommended** when the panel is reachable from the internet. If set, the panel will ask for the token on first open |
+| `PANEL_PASSWORD` | `MF-CLNX` | Website password (the old name `PANEL_TOKEN` still works). **Change it** when the panel is reachable from the internet. The site asks for it once and remembers the device |
 
 Example:
 
-    $ PANEL_TOKEN=my-secret PANEL_PORT=3010 npm start
+    $ PANEL_PASSWORD=my-secret PANEL_PORT=3010 npm start
 
 
 ## **How to update the repository**
@@ -94,13 +121,13 @@ or
 
 ## **Running via docker**
 
-    $ docker run --rm -it -v ${pwd}/credentials:/app/credentials -v ${pwd}/instances:/app/instances -v ${pwd}/logs:/app/logs -e RPP_DISCORD_CLIENT_ID=111....1111 -e RPP_DISCORD_TOKEN=token --name rpp ghcr.io/alexemanuelol/rustplusplus
+    $ docker run --rm -it -p 3010:3010 -v ${pwd}/credentials:/app/credentials -v ${pwd}/instances:/app/instances -v ${pwd}/logs:/app/logs -e RPP_DISCORD_CLIENT_ID=111....1111 -e RPP_DISCORD_TOKEN=token -e PANEL_PASSWORD=MF-CLNX --name rpp ghcr.io/ttwintypink/rustplusplus
 
 or
 
-    $ docker-compose up -d
+    $ docker-compose up -d --build
 
-Make sure you use the correct values for DISCORD_CLIENT_ID as well as DISCORD_TOKEN in the docker command/docker-compose.yml
+`docker-compose.yml` builds this repository (not the upstream image) and publishes the web panel on port `3010`. Make sure you use the correct values for DISCORD_CLIENT_ID, DISCORD_TOKEN and PANEL_PASSWORD in the docker command/docker-compose.yml. When using plain `docker run`, add `-p 3010:3010 -e PANEL_PASSWORD=...` to reach the panel.
 
 ## **Thanks to**
 

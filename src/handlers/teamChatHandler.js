@@ -22,4 +22,5 @@ const DiscordMessages = require('../discordTools/discordMessages.js');
 
 module.exports = async function (rustplus, client, message) {
     await DiscordMessages.sendTeamChatMessage(rustplus.guildId, message);
+    require('../panel/PanelBridge.js').onTeamMessage(rustplus.guildId, rustplus.serverId, message);
 }
