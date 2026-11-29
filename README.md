@@ -56,56 +56,51 @@ A NodeJS Discord Bot that uses the [rustplus.js](https://github.com/liamcottle/r
 
 ## **MF CLNX Web Panel**
 
-The bot ships with a built-in **web panel** — no extra hosting needed. While the bot is running, open:
+The bot ships with a built-in **web panel** (no extra hosting). While the bot runs, open `http://<bot-ip>:3010`.
 
-    $ http://<bot-ip>:3010
+* **Login screen**: password `MF-CLNX` by default, change it with `PANEL_PASSWORD`. The password is checked only on the server; after a correct login the browser gets an httpOnly signed cookie for 30 days (renewed while you use the site). Sessions are stored in PostgreSQL and survive redeploys. Changing `PANEL_PASSWORD` logs everybody out. Failed attempts are rate-limited per IP. Everything except `/login` and `/healthz` is closed.
+* **Server** (`/`): players / queue, wipe age, in-game time, map size and seed, active map events (cargo, patrol heli, Chinook, oil rig crates, vendor), clan timers, sound + browser notifications for raids and alarms.
+* **Team** (`/team`): online / dead / offline, leader, grid square.
+* **Devices** (`/devices`): smart switches and switch groups (toggle from the site), smart alarms, storage monitors (TC upkeep countdown, decaying warning).
+* **Events and chat** (`/events`): one live feed for map events, alarms, switches and the team chat. A message sent from the site goes to the game *and* to the Discord `teamchat` channel.
+* **Instant sync**: Rust+ events, Discord buttons and site actions go through one event bus (`src/bus/EventBus.js`); the site receives a snapshot on connect and then changes over WebSocket (no polling), usually within ~100 ms. Site actions use exactly the same logic as the Discord buttons and update the Discord messages.
+* **Raid calculator** (`/raid`): walls / foundations / ceilings of every tier, doors, windows, gates, turrets; several targets with counts; for every explosive the amount, sulfur, gun powder, metal fragments, tech trash and craft time; the cheapest combination by sulfur is highlighted; "Copy for Discord"; the state lives in the URL (share the link) and in localStorage.
+* **Craft calculator** (`/craft`): *I want to make* (full resource tree with workbench and batch sizes, ordered crafting steps with time) and *What I have* (max of every raid item from your stock, the bottleneck, a step-by-step plan and how many walls/doors you can break).
 
-What you get (live sync **Web Panel + Discord + Rust+**):
-
-* Real-time server status: players, queue, map size and seed, wipe time, connection state.
-* Live event feed: Cargo Ship, Patrol Helicopter, Chinook 47, oil rig crates, traveling vendor, explosions, smart alarm triggers.
-* Team list: online / offline / alive, team leader.
-* Smart devices: toggle switches right from the panel, storage monitor expiry.
-* Chat: the in-game team chat, the Discord `teamchat` channel and the panel are one chat. Messages sent from the panel are posted in-game (the `[MF CLNX]` tag is added automatically) **and** mirrored into Discord.
-* **Instant sync**: every change (a switch toggled in Discord, in-game or in the panel, an alarm, a team change, a game event) is pushed to the panel within ~50 ms. A 3 second background poll only acts as a safety net.
-* **Password gate**: the site asks for a password (default `MF-CLNX`, change it with `PANEL_PASSWORD`). After the first successful login the device is remembered (a long-lived session token is stored, never the password itself). Failed attempts are rate-limited.
-* **New design** with server card (players, wipe age, map), smart devices, team, event feed, chat, sound / browser notifications for alarms and raids. The previous compiled UI is still available at `/classic`.
-* **Shared clan timers**: any player starts a timer (raid, cargo, upkeep...), everybody sees it, it fires in the panel *and* in the in-game team chat, and survives bot restarts.
-* **Calculators** (`/tools/`, also linked from the panel):
-  * *Raid calculator*: what to use, how much, total sulfur, time, with a safety reserve, plus "do I have enough" against your stock.
-  * *Craft calculator*: raw materials, intermediate crafts, workbench level, time.
-  * *Stock*: type what you have (`сера 5000, порох 2000, уголь 8к`), see how many rockets / C4 / satchels / ammo you can make, what is missing and a step-by-step crafting order.
-  * Results can be copied, shared as a link or sent to the in-game team chat.
-
-The calculator data is generated from the bundled RustLabs tables. After updating `src/staticFiles` run:
+All game data is in one file, `src/staticFiles/tools/data/rust-data.json` (version + date), generated from the bundled RustLabs tables:
 
     $ npm run build:tools
 
-### Surviving redeploys (database)
+Formula tests: `npm run test:unit`.
 
-The bot keeps its state (servers, smart devices, settings, FCM credentials, panel sessions and timers) in JSON files. Hosts with an ephemeral disk wipe them on every deploy. Set `DATABASE_URL` (any PostgreSQL) and the bot mirrors those files into the database: on start it **restores them before logging in to Discord**, afterwards it saves changes every few seconds and on shutdown (SIGTERM). Without `DATABASE_URL` nothing changes (files/volumes as before).
+### Surviving redeploys (PostgreSQL)
 
-| Variable | Meaning |
-|---|---|
-| `DATABASE_URL` | `postgres://user:password@host:5432/db` |
-| `DATABASE_SSL` | `true` for hosted databases that require TLS (auto when the URL has `sslmode=require`) |
-| `PERSIST_INTERVAL_MS` | how often changes are saved, default `5000` |
-| `PANEL_PASSWORD` | website password, default `MF-CLNX` |
-| `PANEL_TRUST_PROXY` | `true` when behind a reverse proxy (uses `X-Forwarded-For` for the login rate limit) |
+Set `DATABASE_URL` and PostgreSQL becomes the primary storage for the whole state (servers, channels, settings, smart devices, FCM credentials / pairing, panel sessions, timers):
 
-Safety: while the restore has not succeeded, nothing is written to the database, so an empty fresh state can never overwrite the saved one.
+* on start the schema is migrated (`mf_schema_version`) and the state is **restored before logging in to Discord and connecting to Rust+**;
+* every change is saved (1.5 s debounce) plus a safety scan every 30 s;
+* on `SIGTERM`/`SIGINT` the bot disconnects, writes the last changes and closes the pool;
+* while the restore has not succeeded nothing is written, so an empty fresh state can never overwrite the saved one.
 
-### Panel environment variables
+Without `DATABASE_URL` the bot works with files (mount `instances/`, `credentials/`, `data/` as volumes) and prints a warning.
+
+`GET /healthz` returns the status of Discord, Rust+ and the database (200 / 503); the Docker image has a `HEALTHCHECK` on it.
+
+### Environment variables
+
+See `.env.example`.
 
 | Variable | Default | Description |
 |---|---|---|
-| `PANEL_PORT` | `3010` | Port the panel listens on |
-| `PANEL_HOST` | `0.0.0.0` | Bind address |
-| `PANEL_PASSWORD` | `MF-CLNX` | Website password (the old name `PANEL_TOKEN` still works). **Change it** when the panel is reachable from the internet. The site asks for it once and remembers the device |
-
-Example:
-
-    $ PANEL_PASSWORD=my-secret PANEL_PORT=3010 npm start
+| `RPP_DISCORD_CLIENT_ID`, `RPP_DISCORD_TOKEN` | | Discord application (required) |
+| `PANEL_PORT` / `PANEL_HOST` | `3010` / `0.0.0.0` | Panel address |
+| `PANEL_PASSWORD` | `MF-CLNX` | Website password (old name `PANEL_TOKEN` also works) |
+| `PANEL_SESSION_SECRET` | generated | Cookie signing secret (generated and stored in `data/` + DB if unset) |
+| `PANEL_COOKIE_SECURE` | `auto` | `auto` = Secure when the request is HTTPS; `true` / `false` to force |
+| `PANEL_TRUST_PROXY` | `false` | `true` behind a reverse proxy (uses `X-Forwarded-For` / `X-Forwarded-Proto`) |
+| `DATABASE_URL` | | `postgres://user:password@host:5432/db` |
+| `DATABASE_SSL` | auto | `true` for hosted databases that require TLS |
+| `PERSIST_DEBOUNCE_MS` / `PERSIST_INTERVAL_MS` | `1500` / `30000` | Save delay / safety scan |
 
 
 ## **How to update the repository**
@@ -127,7 +122,7 @@ or
 
     $ docker-compose up -d --build
 
-`docker-compose.yml` builds this repository (not the upstream image) and publishes the web panel on port `3010`. Make sure you use the correct values for DISCORD_CLIENT_ID, DISCORD_TOKEN and PANEL_PASSWORD in the docker command/docker-compose.yml. When using plain `docker run`, add `-p 3010:3010 -e PANEL_PASSWORD=...` to reach the panel.
+`docker-compose.yml` builds this repository (not the upstream image) and publishes the web panel on port `3010`. Put RPP_DISCORD_CLIENT_ID, RPP_DISCORD_TOKEN, PANEL_PASSWORD and DATABASE_URL into `.env` (template: `.env.example`). When using plain `docker run`, add `-p 3010:3010 -e PANEL_PASSWORD=...` to reach the panel.
 
 ## **Thanks to**
 

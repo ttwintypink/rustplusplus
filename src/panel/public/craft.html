@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111214">
+<title>Калькулятор крафта — MF CLNX</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/tools.css">
+</head>
+<body>
+<header id="topbar"></header>
+<main class="page">
+    <div class="page-head">
+        <div>
+            <h1>Калькулятор крафта</h1>
+            <p>Полное дерево ресурсов с учётом верстака и кратности крафта. Всё считается сразу при вводе.</p>
+        </div>
+        <div class="row">
+            <div class="seg" id="mode" role="tablist" aria-label="Режим">
+                <button type="button" data-mode="want" role="tab">Хочу сделать</button>
+                <button type="button" data-mode="have" role="tab">Что у меня есть</button>
+            </div>
+            <button class="btn" id="share-btn" type="button"></button>
+        </div>
+    </div>
+
+    <div id="load-state" class="card empty"><div class="skeleton" style="max-width:320px;margin:0 auto 10px"></div>Загрузка игровых данных…</div>
+
+    <!-- Хочу сделать -->
+    <section class="grid tools-grid hidden" id="want">
+        <div class="stack">
+            <div class="card">
+                <div class="card-head"><h2>Что крафтим</h2><button class="btn sm" id="add-row" type="button"></button></div>
+                <div id="orders"></div>
+            </div>
+            <div class="card">
+                <div class="card-head"><h2>Крафтить из сырья</h2></div>
+                <div class="expand-opts" id="expand"></div>
+                <p class="muted small" style="margin-top:8px">Снимите галочку, если предмет уже есть готовым или его купят — он будет посчитан как ресурс.</p>
+            </div>
+        </div>
+        <div class="stack">
+            <div class="card accent">
+                <div class="card-head"><h2>Ресурсы</h2><span class="count" id="want-meta"></span></div>
+                <div class="res-grid" id="want-res"></div>
+            </div>
+            <div class="card">
+                <div class="card-head"><h2>Порядок крафта</h2><span class="count" id="want-time"></span></div>
+                <div class="steps" id="want-steps"></div>
+            </div>
+            <div class="card">
+                <div class="card-head"><h2>Дерево</h2></div>
+                <div class="tree" id="want-tree"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Что у меня есть -->
+    <section class="hidden" id="have">
+        <div class="card">
+            <div class="card-head"><h2>Мой склад</h2><button class="btn ghost sm" id="inv-clear" type="button">Очистить</button></div>
+            <div class="inv-grid" id="inventory"></div>
+        </div>
+        <div class="grid tools-grid" style="margin-top:16px">
+            <div class="card">
+                <div class="card-head"><h2>Сколько можно сделать</h2></div>
+                <div class="table-wrap"><table id="max-table"></table></div>
+                <p class="muted small" style="margin-top:10px">«Узкое место» — чего не хватает, чтобы сделать ещё одну партию.</p>
+            </div>
+            <div class="stack">
+                <div class="card accent">
+                    <div class="card-head"><h2>План крафта</h2></div>
+                    <div class="row" style="margin-bottom:12px">
+                        <select class="select" id="plan-item" aria-label="Предмет" style="flex:1;min-width:180px"></select>
+                        <span id="plan-qty-box"></span>
+                    </div>
+                    <div class="steps" id="plan-steps"></div>
+                    <div id="plan-lack" style="margin-top:12px"></div>
+                </div>
+                <div class="card">
+                    <div class="card-head"><h2>Сколько пробьём</h2></div>
+                    <div class="table-wrap"><table id="cap-table"></table></div>
+                    <p class="muted small" style="margin-top:10px">Учитывается готовая взрывчатка на складе и то, что из него можно скрафтить (каждый тип отдельно).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<script src="/assets/app.js"></script>
+<script src="/assets/calc-core.js"></script>
+<script src="/assets/craft.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111214">
+<title>Калькулятор рейда — MF CLNX</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/tools.css">
+</head>
+<body>
+<header id="topbar"></header>
+<main class="page">
+    <div class="page-head">
+        <div>
+            <h1>Калькулятор рейда</h1>
+            <p>Выберите цели и количество — расчёт обновляется сразу. Ссылкой можно поделиться с кланом.</p>
+        </div>
+        <div class="row">
+            <button class="btn" id="share-btn" type="button"></button>
+            <button class="btn primary" id="copy-btn" type="button"></button>
+        </div>
+    </div>
+
+    <div id="load-state" class="card empty"><div class="skeleton" style="max-width:320px;margin:0 auto 10px"></div>Загрузка игровых данных…</div>
+
+    <section class="grid tools-grid hidden" id="app">
+        <div class="card">
+            <div class="card-head"><h2>Цели</h2><button class="btn ghost sm" id="clear-btn" type="button">Очистить</button></div>
+            <div class="selected" id="selected"></div>
+            <input class="input" id="search" type="search" placeholder="Поиск: бронедверь, мвк, турель…" aria-label="Поиск цели">
+            <div class="chips" id="groups" style="margin-top:10px"></div>
+            <div class="tier-filter" id="tiers"></div>
+            <div class="list targets" id="targets"></div>
+        </div>
+
+        <div class="stack">
+            <div class="card accent" id="best-card">
+                <div class="card-head"><h2>Дешевле всего по сере</h2></div>
+                <div id="best"></div>
+            </div>
+            <div class="card">
+                <div class="card-head">
+                    <h2>По каждой взрывчатке</h2>
+                </div>
+                <div class="table-wrap"><table id="table"></table></div>
+                <p class="muted small" style="margin-top:10px" id="notes"></p>
+            </div>
+            <div class="card">
+                <div class="card-head"><h2>Хватит ли ресурсов?</h2></div>
+                <p class="muted">Введите, что есть на складе, в калькуляторе крафта — он покажет, сколько взрывчатки получится и сколько стен и дверей вы пробьёте.</p>
+                <a class="btn" href="/craft?mode=have" style="margin-top:12px">Открыть «Что у меня есть»</a>
+            </div>
+        </div>
+    </section>
+</main>
+<script src="/assets/app.js"></script>
+<script src="/assets/calc-core.js"></script>
+<script src="/assets/raid.js"></script>
+</body>
+</html>

@@ -1,0 +1,2998 @@
+{
+ "version": "2026.11.29",
+ "updated": "2026-11-29",
+ "game": "Rust (vanilla, рейты ×1)",
+ "source": "Таблицы RustLabs из проекта: items.json, rustlabsCraftData.json, rustlabsDurabilityData.json",
+ "notes": [
+  "Время крафта - базовое из RustLabs; на более высоком верстаке крафт идёт быстрее.",
+  "Количество взрывчатки - для внешней (твёрдой) стороны, если в таблице есть разделение сторон.",
+  "Смешанные комбинации считаются консервативно: доля урона одной единицы = 1 / (штук на цель)."
+ ],
+ "yieldsCheck": {
+  "gunpowder": "verified",
+  "ammo.rifle.explosive": "verified",
+  "lowgradefuel": "game",
+  "ammo.rifle": "game",
+  "ammo.rifle.hv": "game",
+  "ammo.rifle.incendiary": "game",
+  "ammo.pistol": "game",
+  "ammo.shotgun": "game",
+  "ammo.shotgun.slug": "game",
+  "arrow.wooden": "game"
+ },
+ "categories": {
+  "raid": "Рейд",
+  "parts": "Компоненты",
+  "ammo": "Патроны",
+  "weapons": "Оружие",
+  "armor": "Броня",
+  "build": "Защита базы",
+  "base": "База",
+  "meds": "Медицина"
+ },
+ "targetGroups": {
+  "building": "Строительные блоки",
+  "door": "Двери и люки",
+  "window": "Окна и решётки",
+  "gate": "Ворота и внешние стены",
+  "deployable": "Турели и предметы"
+ },
+ "expandDefault": [
+  "gunpowder",
+  "explosives",
+  "lowgradefuel",
+  "grenade.beancan",
+  "stash.small"
+ ],
+ "items": {
+  "explosive.timed": {
+   "id": 1248356124,
+   "en": "Timed Explosive Charge",
+   "ru": "C4 (взрывчатка с таймером)",
+   "recipe": {
+    "workbench": 3,
+    "time": 30,
+    "yield": 1,
+    "ingredients": {
+     "explosives": 20,
+     "cloth": 5,
+     "techparts": 2
+    }
+   }
+  },
+  "explosives": {
+   "id": -592016202,
+   "en": "Explosives",
+   "ru": "Взрывчатка",
+   "short": "Взрывчатка",
+   "recipe": {
+    "workbench": 3,
+    "time": 5,
+    "yield": 1,
+    "ingredients": {
+     "gunpowder": 50,
+     "lowgradefuel": 3,
+     "sulfur": 10,
+     "metal.fragments": 10
+    }
+   }
+  },
+  "gunpowder": {
+   "id": -265876753,
+   "en": "Gun Powder",
+   "ru": "Порох",
+   "short": "Порох",
+   "recipe": {
+    "workbench": 1,
+    "time": 1.25,
+    "yield": 10,
+    "ingredients": {
+     "charcoal": 30,
+     "sulfur": 20
+    }
+   }
+  },
+  "charcoal": {
+   "id": -1938052175,
+   "en": "Charcoal",
+   "ru": "Уголь",
+   "short": "Уголь",
+   "recipe": null
+  },
+  "sulfur": {
+   "id": -1581843485,
+   "en": "Sulfur",
+   "ru": "Сера",
+   "short": "Сера",
+   "recipe": null
+  },
+  "lowgradefuel": {
+   "id": -946369541,
+   "en": "Low Grade Fuel",
+   "ru": "Низкосортное топливо (ТНК)",
+   "short": "ТНК",
+   "recipe": {
+    "workbench": 0,
+    "time": 3.125,
+    "yield": 4,
+    "ingredients": {
+     "fat.animal": 3,
+     "cloth": 1
+    }
+   }
+  },
+  "fat.animal": {
+   "id": -1018587433,
+   "en": "Animal Fat",
+   "ru": "Животный жир",
+   "short": "Жир",
+   "recipe": null
+  },
+  "cloth": {
+   "id": -858312878,
+   "en": "Cloth",
+   "ru": "Ткань",
+   "short": "Ткань",
+   "recipe": null
+  },
+  "metal.fragments": {
+   "id": 69511070,
+   "en": "Metal Fragments",
+   "ru": "Металлические фрагменты",
+   "short": "Фраги",
+   "recipe": null
+  },
+  "techparts": {
+   "id": 73681876,
+   "en": "Tech Trash",
+   "ru": "Тех. мусор",
+   "short": "Тех. мусор",
+   "recipe": null
+  },
+  "ammo.rocket.basic": {
+   "id": -742865266,
+   "en": "Rocket",
+   "ru": "Ракета",
+   "recipe": {
+    "workbench": 3,
+    "time": 10,
+    "yield": 1,
+    "ingredients": {
+     "metalpipe": 2,
+     "gunpowder": 150,
+     "explosives": 10
+    }
+   }
+  },
+  "metalpipe": {
+   "id": 95950017,
+   "en": "Metal Pipe",
+   "ru": "Металлическая труба",
+   "short": "Труба",
+   "recipe": {
+    "workbench": 3,
+    "time": 1,
+    "yield": 1,
+    "ingredients": {
+     "metal.refined": 2,
+     "scrap": 20
+    }
+   }
+  },
+  "metal.refined": {
+   "id": 317398316,
+   "en": "High Quality Metal",
+   "ru": "МВК",
+   "short": "МВК",
+   "recipe": null
+  },
+  "scrap": {
+   "id": -932201673,
+   "en": "Scrap",
+   "ru": "Скрап",
+   "short": "Скрап",
+   "recipe": null
+  },
+  "ammo.rocket.hv": {
+   "id": -1841918730,
+   "en": "High Velocity Rocket",
+   "ru": "Скоростная ракета (HV)",
+   "recipe": {
+    "workbench": 2,
+    "time": 7.5,
+    "yield": 1,
+    "ingredients": {
+     "metalpipe": 1,
+     "gunpowder": 100
+    }
+   }
+  },
+  "ammo.rocket.fire": {
+   "id": 1638322904,
+   "en": "Incendiary Rocket",
+   "ru": "Зажигательная ракета",
+   "recipe": {
+    "workbench": 2,
+    "time": 7.5,
+    "yield": 1,
+    "ingredients": {
+     "metalpipe": 2,
+     "gunpowder": 150,
+     "lowgradefuel": 75
+    }
+   }
+  },
+  "explosive.satchel": {
+   "id": -1878475007,
+   "en": "Satchel Charge",
+   "ru": "Сэтчел",
+   "recipe": {
+    "workbench": 1,
+    "time": 3.125,
+    "yield": 1,
+    "ingredients": {
+     "grenade.beancan": 4,
+     "stash.small": 1,
+     "rope": 1
+    }
+   }
+  },
+  "grenade.beancan": {
+   "id": 1840822026,
+   "en": "Beancan Grenade",
+   "ru": "Бобовая граната",
+   "short": "Бобовка",
+   "recipe": {
+    "workbench": 1,
+    "time": 6.25,
+    "yield": 1,
+    "ingredients": {
+     "gunpowder": 60,
+     "metal.fragments": 20
+    }
+   }
+  },
+  "stash.small": {
+   "id": -369760990,
+   "en": "Small Stash",
+   "ru": "Маленький тайник",
+   "short": "Тайник",
+   "recipe": {
+    "workbench": 0,
+    "time": 9.375,
+    "yield": 1,
+    "ingredients": {
+     "cloth": 10
+    }
+   }
+  },
+  "rope": {
+   "id": 1414245522,
+   "en": "Rope",
+   "ru": "Верёвка",
+   "short": "Верёвка",
+   "recipe": null
+  },
+  "grenade.f1": {
+   "id": 143803535,
+   "en": "F1 Grenade",
+   "ru": "Граната F1",
+   "recipe": {
+    "workbench": 2,
+    "time": 7.5,
+    "yield": 1,
+    "ingredients": {
+     "gunpowder": 30,
+     "metal.fragments": 25
+    }
+   }
+  },
+  "ammo.rifle.explosive": {
+   "id": -1321651331,
+   "en": "Explosive 5.56 Rifle Ammo",
+   "ru": "Разрывной патрон 5.56",
+   "recipe": {
+    "workbench": 3,
+    "time": 3,
+    "yield": 2,
+    "ingredients": {
+     "metal.fragments": 10,
+     "gunpowder": 20,
+     "sulfur": 10
+    }
+   }
+  },
+  "grenade.molotov": {
+   "id": 1556365900,
+   "en": "Molotov Cocktail",
+   "ru": "Коктейль Молотова",
+   "recipe": {
+    "workbench": 2,
+    "time": 7.5,
+    "yield": 1,
+    "ingredients": {
+     "cloth": 10,
+     "lowgradefuel": 50
+    }
+   }
+  },
+  "surveycharge": {
+   "id": 1975934948,
+   "en": "Survey Charge",
+   "ru": "Геологический заряд",
+   "recipe": {
+    "workbench": 2,
+    "time": 11.25,
+    "yield": 1,
+    "ingredients": {
+     "gunpowder": 30,
+     "cloth": 5,
+     "metal.fragments": 10,
+     "lowgradefuel": 20
+    }
+   }
+  },
+  "gears": {
+   "id": 479143914,
+   "en": "Gears",
+   "ru": "Шестерни",
+   "short": "Шестерни",
+   "recipe": {
+    "workbench": 3,
+    "time": 1,
+    "yield": 1,
+    "ingredients": {
+     "metal.fragments": 25,
+     "scrap": 100
+    }
+   }
+  },
+  "metalspring": {
+   "id": -1021495308,
+   "en": "Metal Spring",
+   "ru": "Пружина",
+   "short": "Пружина",
+   "recipe": {
+    "workbench": 3,
+    "time": 1,
+    "yield": 1,
+    "ingredients": {
+     "metal.refined": 2,
+     "scrap": 50
+    }
+   }
+  },
+  "sewingkit": {
+   "id": 1234880403,
+   "en": "Sewing Kit",
+   "ru": "Набор для шитья",
+   "short": "Шитьё",
+   "recipe": {
+    "workbench": 3,
+    "time": 1,
+    "yield": 1,
+    "ingredients": {
+     "cloth": 20,
+     "rope": 3
+    }
+   }
+  },
+  "roadsigns": {
+   "id": 1199391518,
+   "en": "Road Signs",
+   "ru": "Дорожные знаки",
+   "short": "Знаки",
+   "recipe": {
+    "workbench": 3,
+    "time": 1,
+    "yield": 1,
+    "ingredients": {
+     "metal.refined": 2,
+     "scrap": 20
+    }
+   }
+  },
+  "metalblade": {
+   "id": 1882709339,
+   "en": "Metal Blade",
+   "ru": "Металлическое лезвие",
+   "short": "Лезвие",
+   "recipe": {
+    "workbench": 2,
+    "time": 0.75,
+    "yield": 1,
+    "ingredients": {
+     "metal.fragments": 30,
+     "scrap": 10
+    }
+   }
+  },
+  "ammo.rifle": {
+   "id": -1211166256,
+   "en": "5.56 Rifle Ammo",
+   "ru": "Патрон 5.56",
+   "recipe": {
+    "workbench": 2,
+    "time": 2.25,
+    "yield": 3,
+    "ingredients": {
+     "metal.fragments": 10,
+     "gunpowder": 5
+    }
+   }
+  },
+  "ammo.rifle.hv": {
+   "id": 1712070256,
+   "en": "HV 5.56 Rifle Ammo",
+   "ru": "Скоростной патрон 5.56",
+   "recipe": {
+    "workbench": 3,
+    "time": 3,
+    "yield": 3,
+    "ingredients": {
+     "metal.fragments": 10,
+     "gunpowder": 10
+    }
+   }
+  },
+  "ammo.rifle.incendiary": {
+   "id": 605467368,
+   "en": "Incendiary 5.56 Rifle Ammo",
+   "ru": "Зажигательный патрон 5.56",
+   "recipe": {
+    "workbench": 3,
+    "time": 3,
+    "yield": 3,
+    "ingredients": {
+     "metal.fragments": 10,
+     "gunpowder": 10,
+     "sulfur": 5
+    }
+   }
+  },
+  "ammo.pistol": {
+   "id": 785728077,
+   "en": "Pistol Bullet",
+   "ru": "Пистолетный патрон",
+   "recipe": {
+    "workbench": 1,
+    "time": 1.875,
+    "yield": 4,
+    "ingredients": {
+     "metal.fragments": 10,
+     "gunpowder": 5
+    }
+   }
+  },
+  "ammo.shotgun": {
+   "id": -1685290200,
+   "en": "12 Gauge Buckshot",
+   "ru": "Картечь 12 калибра",
+   "recipe": {
+    "workbench": 2,
+    "time": 2.25,
+    "yield": 2,
+    "ingredients": {
+     "metal.fragments": 5,
+     "gunpowder": 10
+    }
+   }
+  },
+  "ammo.shotgun.slug": {
+   "id": -727717969,
+   "en": "12 Gauge Slug",
+   "ru": "Пуля 12 калибра",
+   "recipe": {
+    "workbench": 2,
+    "time": 2.25,
+    "yield": 2,
+    "ingredients": {
+     "metal.fragments": 5,
+     "gunpowder": 10
+    }
+   }
+  },
+  "arrow.wooden": {
+   "id": -1234735557,
+   "en": "Wooden Arrow",
+   "ru": "Деревянная стрела",
+   "recipe": {
+    "workbench": 0,
+    "time": 1.875,
+    "yield": 2,
+    "ingredients": {
+     "wood": 25,
+     "stones": 10
+    }
+   }
+  },
+  "wood": {
+   "id": -151838493,
+   "en": "Wood",
+   "ru": "Дерево",
+   "short": "Дерево",
+   "recipe": null
+  },
+  "stones": {
+   "id": -2099697608,
+   "en": "Stones",
+   "ru": "Камень",
+   "short": "Камень",
+   "recipe": null
+  },
+  "rifle.ak": {
+   "id": 1545779598,
+   "en": "Assault Rifle",
+   "ru": "Штурмовая винтовка (АК)",
+   "recipe": {
+    "workbench": 3,
+    "time": 45,
+    "yield": 1,
+    "ingredients": {
+     "metal.refined": 50,
+     "wood": 200,
+     "riflebody": 1,
+     "metalspring": 4
+    }
+   }
+  },
+  "riflebody": {
+   "id": 176787552,
+   "en": "Rifle Body",
+   "ru": "Корпус винтовки",
+   "short": "Корпус винт.",
+   "recipe": null
+  },
+  "rifle.bolt": {
+   "id": 1588298435,
+   "en": "Bolt Action Rifle",
+   "ru": "Болтовая винтовка",
+   "recipe": {
+    "workbench": 3,
+    "time": 45,
+    "yield": 1,
+    "ingredients": {
+     "metal.refined": 20,
+     "riflebody": 1,
+     "metalpipe": 3,
+     "metalspring": 1
+    }
+   }
+  },
+  "rifle.semiauto": {
+   "id": -904863145,
+   "en": "Semi-Automatic Rifle",
+   "ru": "Полуавтоматическая винтовка",
+   "recipe": {
+    "workbench": 2,
+    "time": 22.5,
+    "yield": 1,
+    "ingredients": {
+     "semibody": 1,
+     "metalspring": 1,
+     "metal.fragments": 450,
+     "metal.refined": 4
+    }
+   }
+  },
+  "semibody": {
+   "id": 573926264,
+   "en": "Semi Automatic Body",
+   "ru": "Корпус полуавтомата",
+   "short": "Корпус п/а",
+   "recipe": null
+  },
+  "smg.mp5": {
+   "id": 1318558775,
+   "en": "MP5A4",
+   "ru": "MP5A4",
+   "recipe": {
+    "workbench": 3,
+    "time": 30,
+    "yield": 1,
+    "ingredients": {
+     "metal.refined": 15,
+     "smgbody": 1,
+     "metalspring": 2
+    }
+   }
+  },
+  "smgbody": {
+   "id": 1230323789,
+   "en": "SMG Body",
+   "ru": "Корпус ПП",
+   "short": "Корпус ПП",
+   "recipe": null
+  },
+  "smg.thompson": {
+   "id": -1758372725,
+   "en": "Thompson",
+   "ru": "Томпсон",
+   "recipe": {
+    "workbench": 2,
+    "time": 22.5,
+    "yield": 1,
+    "ingredients": {
+     "metal.refined": 10,
+     "wood": 100,
+     "smgbody": 1,
+     "metalspring": 1
+    }
+   }
+  },
+  "smg.2": {
+   "id": 1796682209,
+   "en": "Custom SMG",
+   "ru": "Самодельный ПП",
+   "recipe": {
+    "workbench": 2,
+    "time": 22.5,
+    "yield": 1,
+    "ingredients": {
+     "metal.refined": 8,
+     "smgbody": 1,
+     "metalspring": 1
+    }
+   }
+  },
+  "pistol.python": {
+   "id": 1373971859,
+   "en": "Python Revolver",
+   "ru": "Револьвер «Питон»",
+   "recipe": {
+    "workbench": 2,
+    "time": 22.5,
+    "yield": 1,
+    "ingredients": {
+     "metalpipe": 3,
+     "metalspring": 1,
+     "metal.refined": 10
+    }
+   }
+  },
+  "pistol.semiauto": {
+   "id": 818877484,
+   "en": "Semi-Automatic Pistol",
+   "ru": "Полуавтоматический пистолет",
+   "recipe": {
+    "workbench": 2,
+    "time": 22.5,
+    "yield": 1,
+    "ingredients": {
+     "semibody": 1,
+     "metal.refined": 4,
+     "metalpipe": 1
+    }
+   }
+  },
+  "pistol.revolver": {
+   "id": 649912614,
+   "en": "Revolver",
+   "ru": "Револьвер",
+   "recipe": {
+    "workbench": 1,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "metalpipe": 1,
+     "cloth": 25,
+     "metal.fragments": 125
+    }
+   }
+  },
+  "shotgun.pump": {
+   "id": 795371088,
+   "en": "Pump Shotgun",
+   "ru": "Помповый дробовик",
+   "recipe": {
+    "workbench": 2,
+    "time": 30,
+    "yield": 1,
+    "ingredients": {
+     "metal.refined": 15,
+     "metalpipe": 2,
+     "metalspring": 1
+    }
+   }
+  },
+  "shotgun.double": {
+   "id": -765183617,
+   "en": "Double Barrel Shotgun",
+   "ru": "Двуствольный дробовик",
+   "recipe": {
+    "workbench": 1,
+    "time": 25,
+    "yield": 1,
+    "ingredients": {
+     "metal.fragments": 175,
+     "metalpipe": 2
+    }
+   }
+  },
+  "shotgun.waterpipe": {
+   "id": -1367281941,
+   "en": "Waterpipe Shotgun",
+   "ru": "Самодельный дробовик",
+   "recipe": {
+    "workbench": 1,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "wood": 150,
+     "metal.fragments": 75
+    }
+   }
+  },
+  "rocket.launcher": {
+   "id": 442886268,
+   "en": "Rocket Launcher",
+   "ru": "Ракетница",
+   "recipe": {
+    "workbench": 2,
+    "time": 45,
+    "yield": 1,
+    "ingredients": {
+     "metal.refined": 40,
+     "metalpipe": 4
+    }
+   }
+  },
+  "hmlmg": {
+   "id": -1214542497,
+   "en": "HMLMG",
+   "ru": "HMLMG",
+   "recipe": {
+    "workbench": 3,
+    "time": 30,
+    "yield": 1,
+    "ingredients": {
+     "metal.refined": 60,
+     "riflebody": 1,
+     "metalspring": 3,
+     "gears": 2
+    }
+   }
+  },
+  "flamethrower": {
+   "id": -1215753368,
+   "en": "Flame Thrower",
+   "ru": "Огнемёт",
+   "recipe": {
+    "workbench": 2,
+    "time": 30,
+    "yield": 1,
+    "ingredients": {
+     "metal.refined": 15,
+     "metalpipe": 6,
+     "lowgradefuel": 100,
+     "propanetank": 2
+    }
+   }
+  },
+  "propanetank": {
+   "id": -1673693549,
+   "en": "Empty Propane Tank",
+   "ru": "Пропановый баллон",
+   "short": "Пропан",
+   "recipe": {
+    "workbench": 2,
+    "time": 0.75,
+    "yield": 1,
+    "ingredients": {
+     "metal.fragments": 100,
+     "scrap": 10
+    }
+   }
+  },
+  "crossbow": {
+   "id": 1965232394,
+   "en": "Crossbow",
+   "ru": "Арбалет",
+   "recipe": {
+    "workbench": 1,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "wood": 200,
+     "metal.fragments": 75,
+     "rope": 2
+    }
+   }
+  },
+  "bow.compound": {
+   "id": 884424049,
+   "en": "Compound Bow",
+   "ru": "Блочный лук",
+   "recipe": {
+    "workbench": 1,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "wood": 100,
+     "metal.fragments": 75,
+     "rope": 2
+    }
+   }
+  },
+  "bow.hunting": {
+   "id": 1443579727,
+   "en": "Hunting Bow",
+   "ru": "Охотничий лук",
+   "recipe": {
+    "workbench": 0,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "wood": 200,
+     "cloth": 50
+    }
+   }
+  },
+  "metal.facemask": {
+   "id": -194953424,
+   "en": "Metal Facemask",
+   "ru": "Металлическая маска",
+   "recipe": {
+    "workbench": 3,
+    "time": 45,
+    "yield": 1,
+    "ingredients": {
+     "leather": 50,
+     "metal.refined": 15,
+     "sewingkit": 6
+    }
+   }
+  },
+  "leather": {
+   "id": 1381010055,
+   "en": "Leather",
+   "ru": "Кожа",
+   "short": "Кожа",
+   "recipe": null
+  },
+  "metal.plate.torso": {
+   "id": 1110385766,
+   "en": "Metal Chest Plate",
+   "ru": "Металлический нагрудник",
+   "recipe": {
+    "workbench": 3,
+    "time": 45,
+    "yield": 1,
+    "ingredients": {
+     "leather": 50,
+     "metal.refined": 18,
+     "sewingkit": 8
+    }
+   }
+  },
+  "roadsign.jacket": {
+   "id": -2002277461,
+   "en": "Road Sign Jacket",
+   "ru": "Куртка из дорожных знаков",
+   "recipe": {
+    "workbench": 2,
+    "time": 22.5,
+    "yield": 1,
+    "ingredients": {
+     "leather": 20,
+     "roadsigns": 2,
+     "sewingkit": 2
+    }
+   }
+  },
+  "roadsign.kilt": {
+   "id": 1850456855,
+   "en": "Road Sign Kilt",
+   "ru": "Килт из дорожных знаков",
+   "recipe": {
+    "workbench": 2,
+    "time": 22.5,
+    "yield": 1,
+    "ingredients": {
+     "leather": 10,
+     "roadsigns": 1,
+     "sewingkit": 2
+    }
+   }
+  },
+  "coffeecan.helmet": {
+   "id": -803263829,
+   "en": "Coffee Can Helmet",
+   "ru": "Шлем из банки",
+   "recipe": {
+    "workbench": 2,
+    "time": 22.5,
+    "yield": 1,
+    "ingredients": {
+     "cloth": 15,
+     "metal.fragments": 60,
+     "sewingkit": 1
+    }
+   }
+  },
+  "hoodie": {
+   "id": 1751045826,
+   "en": "Hoodie",
+   "ru": "Толстовка",
+   "recipe": {
+    "workbench": 2,
+    "time": 22.5,
+    "yield": 1,
+    "ingredients": {
+     "cloth": 40,
+     "sewingkit": 1
+    }
+   }
+  },
+  "pants": {
+   "id": 237239288,
+   "en": "Pants",
+   "ru": "Штаны",
+   "recipe": {
+    "workbench": 1,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "cloth": 40,
+     "sewingkit": 1
+    }
+   }
+  },
+  "shoes.boots": {
+   "id": -1549739227,
+   "en": "Boots",
+   "ru": "Ботинки",
+   "recipe": {
+    "workbench": 2,
+    "time": 22.5,
+    "yield": 1,
+    "ingredients": {
+     "leather": 20,
+     "metal.fragments": 15,
+     "sewingkit": 1
+    }
+   }
+  },
+  "hazmatsuit": {
+   "id": 1266491000,
+   "en": "Hazmat Suit",
+   "ru": "Костюм химзащиты",
+   "recipe": {
+    "workbench": 2,
+    "time": 15,
+    "yield": 1,
+    "ingredients": {
+     "tarp": 5,
+     "sewingkit": 2,
+     "metal.refined": 8
+    }
+   }
+  },
+  "tarp": {
+   "id": 2019042823,
+   "en": "Tarp",
+   "ru": "Брезент",
+   "short": "Брезент",
+   "recipe": null
+  },
+  "door.hinged.wood": {
+   "id": 1729120840,
+   "en": "Wooden Door",
+   "ru": "Деревянная дверь",
+   "recipe": {
+    "workbench": 0,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "wood": 300
+    }
+   }
+  },
+  "door.hinged.metal": {
+   "id": -2067472972,
+   "en": "Sheet Metal Door",
+   "ru": "Листовая дверь",
+   "recipe": {
+    "workbench": 0,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "metal.fragments": 150
+    }
+   }
+  },
+  "door.hinged.toptier": {
+   "id": 1353298668,
+   "en": "Armored Door",
+   "ru": "Бронированная дверь",
+   "recipe": {
+    "workbench": 3,
+    "time": 30,
+    "yield": 1,
+    "ingredients": {
+     "metal.refined": 20,
+     "gears": 5
+    }
+   }
+  },
+  "door.double.hinged.wood": {
+   "id": -1336109173,
+   "en": "Wood Double Door",
+   "ru": "Двойная деревянная дверь",
+   "recipe": {
+    "workbench": 0,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "wood": 350
+    }
+   }
+  },
+  "door.double.hinged.metal": {
+   "id": 1390353317,
+   "en": "Sheet Metal Double Door",
+   "ru": "Двойная листовая дверь",
+   "recipe": {
+    "workbench": 0,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "metal.fragments": 200
+    }
+   }
+  },
+  "door.double.hinged.toptier": {
+   "id": 1221063409,
+   "en": "Armored Double Door",
+   "ru": "Двойная бронированная дверь",
+   "recipe": {
+    "workbench": 3,
+    "time": 30,
+    "yield": 1,
+    "ingredients": {
+     "metal.refined": 25,
+     "gears": 5
+    }
+   }
+  },
+  "wall.frame.garagedoor": {
+   "id": -148794216,
+   "en": "Garage Door",
+   "ru": "Гаражная дверь",
+   "recipe": {
+    "workbench": 2,
+    "time": 22.5,
+    "yield": 1,
+    "ingredients": {
+     "metal.fragments": 300,
+     "gears": 2
+    }
+   }
+  },
+  "floor.ladder.hatch": {
+   "id": 1948067030,
+   "en": "Ladder Hatch",
+   "ru": "Люк с лестницей",
+   "recipe": {
+    "workbench": 2,
+    "time": 22.5,
+    "yield": 1,
+    "ingredients": {
+     "ladder.wooden.wall": 1,
+     "metal.fragments": 300,
+     "gears": 3
+    }
+   }
+  },
+  "ladder.wooden.wall": {
+   "id": -316250604,
+   "en": "Wooden Ladder",
+   "ru": "Деревянная лестница",
+   "short": "Лестница",
+   "recipe": {
+    "workbench": 1,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "wood": 300,
+     "rope": 3
+    }
+   }
+  },
+  "wall.window.bars.metal": {
+   "id": -819720157,
+   "en": "Metal Window Bars",
+   "ru": "Металлическая решётка",
+   "recipe": {
+    "workbench": 1,
+    "time": 9.375,
+    "yield": 1,
+    "ingredients": {
+     "metal.fragments": 25
+    }
+   }
+  },
+  "wall.window.bars.toptier": {
+   "id": 671706427,
+   "en": "Reinforced Glass Window",
+   "ru": "Бронированное окно",
+   "recipe": {
+    "workbench": 3,
+    "time": 15,
+    "yield": 1,
+    "ingredients": {
+     "metal.refined": 4
+    }
+   }
+  },
+  "wall.window.glass.reinforced": {
+   "id": -1614955425,
+   "en": "Strengthened Glass Window",
+   "ru": "Укреплённое стекло",
+   "recipe": {
+    "workbench": 2,
+    "time": 11.25,
+    "yield": 1,
+    "ingredients": {
+     "metal.fragments": 50
+    }
+   }
+  },
+  "wall.external.high": {
+   "id": 99588025,
+   "en": "High External Wooden Wall",
+   "ru": "Высокая деревянная стена",
+   "recipe": {
+    "workbench": 1,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "wood": 1500
+    }
+   }
+  },
+  "wall.external.high.stone": {
+   "id": -967648160,
+   "en": "High External Stone Wall",
+   "ru": "Высокая каменная стена",
+   "recipe": {
+    "workbench": 2,
+    "time": 22.5,
+    "yield": 1,
+    "ingredients": {
+     "stones": 1500
+    }
+   }
+  },
+  "gates.external.high.stone": {
+   "id": -691113464,
+   "en": "High External Stone Gate",
+   "ru": "Высокие каменные ворота",
+   "recipe": {
+    "workbench": 2,
+    "time": 26.25,
+    "yield": 1,
+    "ingredients": {
+     "stones": 3000,
+     "gears": 5
+    }
+   }
+  },
+  "lock.code": {
+   "id": 1159991980,
+   "en": "Code Lock",
+   "ru": "Кодовый замок",
+   "recipe": {
+    "workbench": 0,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "metal.fragments": 100
+    }
+   }
+  },
+  "cupboard.tool": {
+   "id": -97956382,
+   "en": "Tool Cupboard",
+   "ru": "Шкаф (ТС)",
+   "recipe": {
+    "workbench": 0,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "wood": 1000
+    }
+   }
+  },
+  "autoturret": {
+   "id": -2139580305,
+   "en": "Auto Turret",
+   "ru": "Автотурель",
+   "recipe": {
+    "workbench": 2,
+    "time": 33.75,
+    "yield": 1,
+    "ingredients": {
+     "targeting.computer": 1,
+     "cctv.camera": 1,
+     "metal.refined": 10
+    }
+   }
+  },
+  "targeting.computer": {
+   "id": 1523195708,
+   "en": "Targeting Computer",
+   "ru": "Компьютер наведения",
+   "short": "Комп. наведения",
+   "recipe": null
+  },
+  "cctv.camera": {
+   "id": 634478325,
+   "en": "CCTV Camera",
+   "ru": "Камера видеонаблюдения",
+   "short": "Камера",
+   "recipe": null
+  },
+  "flameturret": {
+   "id": 528668503,
+   "en": "Flame Turret",
+   "ru": "Огнемётная турель",
+   "recipe": {
+    "workbench": 1,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "metal.fragments": 200,
+     "propanetank": 2,
+     "gears": 1
+    }
+   }
+  },
+  "guntrap": {
+   "id": 352499047,
+   "en": "Shotgun Trap",
+   "ru": "Дробовик-ловушка",
+   "recipe": {
+    "workbench": 1,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "wood": 500,
+     "metal.fragments": 250,
+     "gears": 2,
+     "rope": 2
+    }
+   }
+  },
+  "trap.landmine": {
+   "id": -1663759755,
+   "en": "Homemade Landmine",
+   "ru": "Самодельная мина",
+   "recipe": {
+    "workbench": 2,
+    "time": 15,
+    "yield": 1,
+    "ingredients": {
+     "metal.fragments": 50,
+     "gunpowder": 30
+    }
+   }
+  },
+  "workbench1": {
+   "id": 1524187186,
+   "en": "Workbench Level 1",
+   "ru": "Верстак 1 уровня",
+   "recipe": {
+    "workbench": 0,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "wood": 500,
+     "metal.fragments": 100,
+     "scrap": 50
+    }
+   }
+  },
+  "workbench2": {
+   "id": -41896755,
+   "en": "Workbench Level 2",
+   "ru": "Верстак 2 уровня",
+   "recipe": {
+    "workbench": 1,
+    "time": 28.125,
+    "yield": 1,
+    "ingredients": {
+     "metal.fragments": 500,
+     "metal.refined": 20,
+     "scrap": 500
+    }
+   }
+  },
+  "workbench3": {
+   "id": -1607980696,
+   "en": "Workbench Level 3",
+   "ru": "Верстак 3 уровня",
+   "recipe": {
+    "workbench": 2,
+    "time": 45,
+    "yield": 1,
+    "ingredients": {
+     "metal.fragments": 1000,
+     "metal.refined": 100,
+     "scrap": 1250
+    }
+   }
+  },
+  "furnace": {
+   "id": -1999722522,
+   "en": "Furnace",
+   "ru": "Печь",
+   "recipe": {
+    "workbench": 0,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "stones": 200,
+     "wood": 100,
+     "lowgradefuel": 50
+    }
+   }
+  },
+  "furnace.large": {
+   "id": -1992717673,
+   "en": "Large Furnace",
+   "ru": "Большая печь",
+   "recipe": {
+    "workbench": 2,
+    "time": 30,
+    "yield": 1,
+    "ingredients": {
+     "stones": 500,
+     "wood": 600,
+     "lowgradefuel": 75
+    }
+   }
+  },
+  "small.oil.refinery": {
+   "id": -1293296287,
+   "en": "Small Oil Refinery",
+   "ru": "Малый нефтеперерабатывающий завод",
+   "recipe": {
+    "workbench": 2,
+    "time": 22.5,
+    "yield": 1,
+    "ingredients": {
+     "wood": 200,
+     "metal.fragments": 500,
+     "lowgradefuel": 250
+    }
+   }
+  },
+  "box.wooden.large": {
+   "id": 833533164,
+   "en": "Large Wood Box",
+   "ru": "Большой ящик",
+   "recipe": {
+    "workbench": 0,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "wood": 250,
+     "metal.fragments": 50
+    }
+   }
+  },
+  "sleepingbag": {
+   "id": -1754948969,
+   "en": "Sleeping Bag",
+   "ru": "Спальник",
+   "recipe": {
+    "workbench": 0,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "cloth": 30
+    }
+   }
+  },
+  "bed": {
+   "id": -1273339005,
+   "en": "Bed",
+   "ru": "Кровать",
+   "recipe": {
+    "workbench": 1,
+    "time": 18.75,
+    "yield": 1,
+    "ingredients": {
+     "cloth": 60,
+     "metal.fragments": 100,
+     "sewingkit": 2
+    }
+   }
+  },
+  "syringe.medical": {
+   "id": 1079279582,
+   "en": "Medical Syringe",
+   "ru": "Шприц",
+   "recipe": {
+    "workbench": 2,
+    "time": 7.5,
+    "yield": 1,
+    "ingredients": {
+     "cloth": 15,
+     "metal.fragments": 10,
+     "lowgradefuel": 10
+    }
+   }
+  },
+  "largemedkit": {
+   "id": 254522515,
+   "en": "Large Medkit",
+   "ru": "Большая аптечка",
+   "recipe": {
+    "workbench": 2,
+    "time": 11.25,
+    "yield": 1,
+    "ingredients": {
+     "syringe.medical": 2,
+     "lowgradefuel": 10
+    }
+   }
+  },
+  "bandage": {
+   "id": -2072273936,
+   "en": "Bandage",
+   "ru": "Бинт",
+   "recipe": {
+    "workbench": 0,
+    "time": 3.125,
+    "yield": 1,
+    "ingredients": {
+     "cloth": 4
+    }
+   }
+  },
+  "ammo.grenadelauncher.he": {
+   "id": 349762871,
+   "en": "40mm HE Grenade",
+   "ru": "40-мм HE",
+   "recipe": null
+  },
+  "ammo.rocket.mlrs": {
+   "id": -1843426638,
+   "en": "MLRS Rocket",
+   "ru": "Ракета MLRS",
+   "recipe": null
+  },
+  "sheetmetal": {
+   "id": -1994909036,
+   "en": "Sheet Metal",
+   "ru": "Листовой металл",
+   "short": "Лист. металл",
+   "recipe": null
+  },
+  "bone.fragments": {
+   "id": 1719978075,
+   "en": "Bone Fragments",
+   "ru": "Костяные фрагменты",
+   "short": "Кости",
+   "recipe": null
+  },
+  "electric.rf.broadcaster": {
+   "id": -1044468317,
+   "en": "RF Broadcaster",
+   "ru": "RF-передатчик",
+   "short": "RF-передатчик",
+   "recipe": {
+    "workbench": 2,
+    "time": 22.5,
+    "yield": 1,
+    "ingredients": {
+     "metal.fragments": 150
+    }
+   }
+  },
+  "glue": {
+   "id": -1899491405,
+   "en": "Glue",
+   "ru": "Клей",
+   "short": "Клей",
+   "recipe": null
+  }
+ },
+ "catalog": [
+  {
+   "key": "explosive.timed",
+   "cat": "raid"
+  },
+  {
+   "key": "ammo.rocket.basic",
+   "cat": "raid"
+  },
+  {
+   "key": "ammo.rocket.hv",
+   "cat": "raid"
+  },
+  {
+   "key": "ammo.rocket.fire",
+   "cat": "raid"
+  },
+  {
+   "key": "explosive.satchel",
+   "cat": "raid"
+  },
+  {
+   "key": "grenade.beancan",
+   "cat": "raid"
+  },
+  {
+   "key": "grenade.f1",
+   "cat": "raid"
+  },
+  {
+   "key": "ammo.rifle.explosive",
+   "cat": "raid"
+  },
+  {
+   "key": "grenade.molotov",
+   "cat": "raid"
+  },
+  {
+   "key": "surveycharge",
+   "cat": "raid"
+  },
+  {
+   "key": "gunpowder",
+   "cat": "parts"
+  },
+  {
+   "key": "explosives",
+   "cat": "parts"
+  },
+  {
+   "key": "lowgradefuel",
+   "cat": "parts"
+  },
+  {
+   "key": "metalpipe",
+   "cat": "parts"
+  },
+  {
+   "key": "gears",
+   "cat": "parts"
+  },
+  {
+   "key": "metalspring",
+   "cat": "parts"
+  },
+  {
+   "key": "sewingkit",
+   "cat": "parts"
+  },
+  {
+   "key": "roadsigns",
+   "cat": "parts"
+  },
+  {
+   "key": "metalblade",
+   "cat": "parts"
+  },
+  {
+   "key": "stash.small",
+   "cat": "parts"
+  },
+  {
+   "key": "ammo.rifle",
+   "cat": "ammo"
+  },
+  {
+   "key": "ammo.rifle.hv",
+   "cat": "ammo"
+  },
+  {
+   "key": "ammo.rifle.incendiary",
+   "cat": "ammo"
+  },
+  {
+   "key": "ammo.pistol",
+   "cat": "ammo"
+  },
+  {
+   "key": "ammo.shotgun",
+   "cat": "ammo"
+  },
+  {
+   "key": "ammo.shotgun.slug",
+   "cat": "ammo"
+  },
+  {
+   "key": "arrow.wooden",
+   "cat": "ammo"
+  },
+  {
+   "key": "rifle.ak",
+   "cat": "weapons"
+  },
+  {
+   "key": "rifle.bolt",
+   "cat": "weapons"
+  },
+  {
+   "key": "rifle.semiauto",
+   "cat": "weapons"
+  },
+  {
+   "key": "smg.mp5",
+   "cat": "weapons"
+  },
+  {
+   "key": "smg.thompson",
+   "cat": "weapons"
+  },
+  {
+   "key": "smg.2",
+   "cat": "weapons"
+  },
+  {
+   "key": "pistol.python",
+   "cat": "weapons"
+  },
+  {
+   "key": "pistol.semiauto",
+   "cat": "weapons"
+  },
+  {
+   "key": "pistol.revolver",
+   "cat": "weapons"
+  },
+  {
+   "key": "shotgun.pump",
+   "cat": "weapons"
+  },
+  {
+   "key": "shotgun.double",
+   "cat": "weapons"
+  },
+  {
+   "key": "shotgun.waterpipe",
+   "cat": "weapons"
+  },
+  {
+   "key": "rocket.launcher",
+   "cat": "weapons"
+  },
+  {
+   "key": "hmlmg",
+   "cat": "weapons"
+  },
+  {
+   "key": "flamethrower",
+   "cat": "weapons"
+  },
+  {
+   "key": "crossbow",
+   "cat": "weapons"
+  },
+  {
+   "key": "bow.compound",
+   "cat": "weapons"
+  },
+  {
+   "key": "bow.hunting",
+   "cat": "weapons"
+  },
+  {
+   "key": "metal.facemask",
+   "cat": "armor"
+  },
+  {
+   "key": "metal.plate.torso",
+   "cat": "armor"
+  },
+  {
+   "key": "roadsign.jacket",
+   "cat": "armor"
+  },
+  {
+   "key": "roadsign.kilt",
+   "cat": "armor"
+  },
+  {
+   "key": "coffeecan.helmet",
+   "cat": "armor"
+  },
+  {
+   "key": "hoodie",
+   "cat": "armor"
+  },
+  {
+   "key": "pants",
+   "cat": "armor"
+  },
+  {
+   "key": "shoes.boots",
+   "cat": "armor"
+  },
+  {
+   "key": "hazmatsuit",
+   "cat": "armor"
+  },
+  {
+   "key": "door.hinged.wood",
+   "cat": "build"
+  },
+  {
+   "key": "door.hinged.metal",
+   "cat": "build"
+  },
+  {
+   "key": "door.hinged.toptier",
+   "cat": "build"
+  },
+  {
+   "key": "door.double.hinged.wood",
+   "cat": "build"
+  },
+  {
+   "key": "door.double.hinged.metal",
+   "cat": "build"
+  },
+  {
+   "key": "door.double.hinged.toptier",
+   "cat": "build"
+  },
+  {
+   "key": "wall.frame.garagedoor",
+   "cat": "build"
+  },
+  {
+   "key": "floor.ladder.hatch",
+   "cat": "build"
+  },
+  {
+   "key": "wall.window.bars.metal",
+   "cat": "build"
+  },
+  {
+   "key": "wall.window.bars.toptier",
+   "cat": "build"
+  },
+  {
+   "key": "wall.window.glass.reinforced",
+   "cat": "build"
+  },
+  {
+   "key": "wall.external.high",
+   "cat": "build"
+  },
+  {
+   "key": "wall.external.high.stone",
+   "cat": "build"
+  },
+  {
+   "key": "gates.external.high.stone",
+   "cat": "build"
+  },
+  {
+   "key": "lock.code",
+   "cat": "build"
+  },
+  {
+   "key": "cupboard.tool",
+   "cat": "build"
+  },
+  {
+   "key": "autoturret",
+   "cat": "build"
+  },
+  {
+   "key": "flameturret",
+   "cat": "build"
+  },
+  {
+   "key": "guntrap",
+   "cat": "build"
+  },
+  {
+   "key": "trap.landmine",
+   "cat": "build"
+  },
+  {
+   "key": "workbench1",
+   "cat": "base"
+  },
+  {
+   "key": "workbench2",
+   "cat": "base"
+  },
+  {
+   "key": "workbench3",
+   "cat": "base"
+  },
+  {
+   "key": "furnace",
+   "cat": "base"
+  },
+  {
+   "key": "furnace.large",
+   "cat": "base"
+  },
+  {
+   "key": "small.oil.refinery",
+   "cat": "base"
+  },
+  {
+   "key": "box.wooden.large",
+   "cat": "base"
+  },
+  {
+   "key": "sleepingbag",
+   "cat": "base"
+  },
+  {
+   "key": "bed",
+   "cat": "base"
+  },
+  {
+   "key": "syringe.medical",
+   "cat": "meds"
+  },
+  {
+   "key": "largemedkit",
+   "cat": "meds"
+  },
+  {
+   "key": "bandage",
+   "cat": "meds"
+  }
+ ],
+ "explosives": [
+  {
+   "key": "explosive.timed",
+   "label": "C4",
+   "plural": "C4",
+   "craftable": true
+  },
+  {
+   "key": "ammo.rocket.basic",
+   "label": "Ракета",
+   "plural": "Ракеты",
+   "craftable": true
+  },
+  {
+   "key": "explosive.satchel",
+   "label": "Сэтчел",
+   "plural": "Сэтчелы",
+   "craftable": true
+  },
+  {
+   "key": "ammo.rifle.explosive",
+   "label": "Разрывной 5.56",
+   "plural": "Разрывные",
+   "craftable": true
+  },
+  {
+   "key": "grenade.beancan",
+   "label": "Бобовка",
+   "plural": "Бобовки",
+   "craftable": true
+  },
+  {
+   "key": "ammo.rocket.hv",
+   "label": "HV-ракета",
+   "plural": "HV-ракеты",
+   "craftable": true
+  },
+  {
+   "key": "grenade.f1",
+   "label": "F1",
+   "plural": "F1",
+   "craftable": true
+  },
+  {
+   "key": "ammo.rocket.fire",
+   "label": "Зажиг. ракета",
+   "plural": "Зажиг. ракеты",
+   "craftable": true
+  },
+  {
+   "key": "ammo.grenadelauncher.he",
+   "label": "40-мм HE",
+   "plural": "40-мм HE",
+   "craftable": false
+  },
+  {
+   "key": "ammo.rocket.mlrs",
+   "label": "Ракета MLRS",
+   "plural": "MLRS",
+   "craftable": false
+  }
+ ],
+ "targets": [
+  {
+   "key": "twig.wall",
+   "en": "Twig Wall",
+   "ru": "Солома: стена",
+   "group": "building",
+   "tier": "twig",
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 1,
+    "ammo.rocket.basic": 1,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 1,
+    "explosive.timed": 1,
+    "grenade.beancan": 1,
+    "grenade.f1": 1,
+    "explosive.satchel": 1,
+    "ammo.rifle.explosive": 2
+   }
+  },
+  {
+   "key": "wood.wall",
+   "en": "Wooden Wall",
+   "ru": "Дерево: стена",
+   "group": "building",
+   "tier": "wood",
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 8,
+    "ammo.rocket.basic": 2,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 9,
+    "explosive.timed": 1,
+    "grenade.beancan": 13,
+    "grenade.f1": 59,
+    "explosive.satchel": 3,
+    "ammo.rifle.explosive": 49
+   }
+  },
+  {
+   "key": "stone.wall",
+   "en": "Stone Wall",
+   "ru": "Камень: стена",
+   "group": "building",
+   "tier": "stone",
+   "cost": {
+    "ammo.rocket.mlrs": 3,
+    "ammo.grenadelauncher.he": 29,
+    "ammo.rocket.basic": 4,
+    "ammo.rocket.hv": 32,
+    "explosive.timed": 2,
+    "grenade.beancan": 46,
+    "grenade.f1": 182,
+    "explosive.satchel": 10,
+    "ammo.rifle.explosive": 185
+   }
+  },
+  {
+   "key": "metal.wall",
+   "en": "Metal Wall",
+   "ru": "Металл: стена",
+   "group": "building",
+   "tier": "metal",
+   "cost": {
+    "ammo.rocket.mlrs": 6,
+    "ammo.grenadelauncher.he": 57,
+    "ammo.rocket.basic": 8,
+    "ammo.rocket.hv": 67,
+    "explosive.timed": 4,
+    "grenade.beancan": 112,
+    "grenade.f1": 993,
+    "explosive.satchel": 23,
+    "ammo.rifle.explosive": 400
+   }
+  },
+  {
+   "key": "hqm.wall",
+   "en": "Armored Wall",
+   "ru": "МВК: стена",
+   "group": "building",
+   "tier": "hqm",
+   "cost": {
+    "ammo.rocket.mlrs": 12,
+    "ammo.grenadelauncher.he": 114,
+    "ammo.rocket.basic": 15,
+    "ammo.rocket.hv": 134,
+    "explosive.timed": 8,
+    "grenade.beancan": 223,
+    "grenade.f1": 1986,
+    "explosive.satchel": 46,
+    "ammo.rifle.explosive": 799
+   }
+  },
+  {
+   "key": "twig.foundation",
+   "en": "Twig Foundation",
+   "ru": "Солома: фундамент",
+   "group": "building",
+   "tier": "twig",
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 1,
+    "ammo.rocket.basic": 1,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 1,
+    "explosive.timed": 1,
+    "grenade.beancan": 1,
+    "grenade.f1": 1,
+    "explosive.satchel": 1,
+    "ammo.rifle.explosive": 2
+   }
+  },
+  {
+   "key": "wood.foundation",
+   "en": "Wooden Foundation",
+   "ru": "Дерево: фундамент",
+   "group": "building",
+   "tier": "wood",
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 8,
+    "ammo.rocket.basic": 2,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 9,
+    "explosive.timed": 1,
+    "grenade.beancan": 13,
+    "grenade.f1": 59,
+    "explosive.satchel": 3,
+    "ammo.rifle.explosive": 49
+   }
+  },
+  {
+   "key": "stone.foundation",
+   "en": "Stone Foundation",
+   "ru": "Камень: фундамент",
+   "group": "building",
+   "tier": "stone",
+   "cost": {
+    "ammo.rocket.mlrs": 3,
+    "ammo.grenadelauncher.he": 29,
+    "ammo.rocket.basic": 4,
+    "ammo.rocket.hv": 32,
+    "explosive.timed": 2,
+    "grenade.beancan": 46,
+    "grenade.f1": 182,
+    "explosive.satchel": 10,
+    "ammo.rifle.explosive": 185
+   }
+  },
+  {
+   "key": "metal.foundation",
+   "en": "Metal Foundation",
+   "ru": "Металл: фундамент",
+   "group": "building",
+   "tier": "metal",
+   "cost": {
+    "ammo.rocket.mlrs": 6,
+    "ammo.grenadelauncher.he": 57,
+    "ammo.rocket.basic": 8,
+    "ammo.rocket.hv": 67,
+    "explosive.timed": 4,
+    "grenade.beancan": 112,
+    "grenade.f1": 993,
+    "explosive.satchel": 23,
+    "ammo.rifle.explosive": 461
+   }
+  },
+  {
+   "key": "hqm.foundation",
+   "en": "Armored Foundation",
+   "ru": "МВК: фундамент",
+   "group": "building",
+   "tier": "hqm",
+   "cost": {
+    "ammo.rocket.mlrs": 12,
+    "ammo.grenadelauncher.he": 114,
+    "ammo.rocket.basic": 15,
+    "ammo.rocket.hv": 134,
+    "explosive.timed": 8,
+    "grenade.beancan": 223,
+    "grenade.f1": 1986,
+    "explosive.satchel": 46,
+    "ammo.rifle.explosive": 799
+   }
+  },
+  {
+   "key": "twig.floor",
+   "en": "Twig Floor",
+   "ru": "Солома: потолок",
+   "group": "building",
+   "tier": "twig",
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 1,
+    "ammo.rocket.basic": 1,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 1,
+    "explosive.timed": 1,
+    "grenade.beancan": 1,
+    "grenade.f1": 1,
+    "explosive.satchel": 1,
+    "ammo.rifle.explosive": 2
+   }
+  },
+  {
+   "key": "wood.floor",
+   "en": "Wooden Floor",
+   "ru": "Дерево: потолок",
+   "group": "building",
+   "tier": "wood",
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 8,
+    "ammo.rocket.basic": 2,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 9,
+    "explosive.timed": 1,
+    "grenade.beancan": 13,
+    "grenade.f1": 59,
+    "explosive.satchel": 3,
+    "ammo.rifle.explosive": 49
+   }
+  },
+  {
+   "key": "stone.floor",
+   "en": "Stone Floor",
+   "ru": "Камень: потолок",
+   "group": "building",
+   "tier": "stone",
+   "cost": {
+    "ammo.rocket.mlrs": 3,
+    "ammo.grenadelauncher.he": 29,
+    "ammo.rocket.basic": 4,
+    "ammo.rocket.hv": 32,
+    "explosive.timed": 2,
+    "grenade.beancan": 46,
+    "grenade.f1": 182,
+    "explosive.satchel": 10,
+    "ammo.rifle.explosive": 185
+   }
+  },
+  {
+   "key": "metal.floor",
+   "en": "Metal Floor",
+   "ru": "Металл: потолок",
+   "group": "building",
+   "tier": "metal",
+   "cost": {
+    "ammo.rocket.mlrs": 6,
+    "ammo.grenadelauncher.he": 57,
+    "ammo.rocket.basic": 8,
+    "ammo.rocket.hv": 67,
+    "explosive.timed": 4,
+    "grenade.beancan": 112,
+    "grenade.f1": 993,
+    "explosive.satchel": 23,
+    "ammo.rifle.explosive": 400
+   }
+  },
+  {
+   "key": "hqm.floor",
+   "en": "Armored Floor",
+   "ru": "МВК: потолок",
+   "group": "building",
+   "tier": "hqm",
+   "cost": {
+    "ammo.rocket.mlrs": 12,
+    "ammo.grenadelauncher.he": 114,
+    "ammo.rocket.basic": 15,
+    "ammo.rocket.hv": 134,
+    "explosive.timed": 8,
+    "grenade.beancan": 223,
+    "grenade.f1": 1986,
+    "explosive.satchel": 46,
+    "ammo.rifle.explosive": 799
+   }
+  },
+  {
+   "key": "twig.doorway",
+   "en": "Twig Doorway",
+   "ru": "Солома: дверной проём",
+   "group": "building",
+   "tier": "twig",
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 1,
+    "ammo.rocket.basic": 1,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 1,
+    "explosive.timed": 1,
+    "grenade.beancan": 1,
+    "grenade.f1": 1,
+    "explosive.satchel": 1,
+    "ammo.rifle.explosive": 2
+   }
+  },
+  {
+   "key": "wood.doorway",
+   "en": "Wooden Doorway",
+   "ru": "Дерево: дверной проём",
+   "group": "building",
+   "tier": "wood",
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 8,
+    "ammo.rocket.basic": 2,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 9,
+    "explosive.timed": 1,
+    "grenade.beancan": 13,
+    "grenade.f1": 59,
+    "explosive.satchel": 3,
+    "ammo.rifle.explosive": 49
+   }
+  },
+  {
+   "key": "stone.doorway",
+   "en": "Stone Doorway",
+   "ru": "Камень: дверной проём",
+   "group": "building",
+   "tier": "stone",
+   "cost": {
+    "ammo.rocket.mlrs": 3,
+    "ammo.grenadelauncher.he": 29,
+    "ammo.rocket.basic": 4,
+    "ammo.rocket.hv": 32,
+    "explosive.timed": 2,
+    "grenade.beancan": 46,
+    "grenade.f1": 182,
+    "explosive.satchel": 10,
+    "ammo.rifle.explosive": 185
+   }
+  },
+  {
+   "key": "metal.doorway",
+   "en": "Metal Doorway",
+   "ru": "Металл: дверной проём",
+   "group": "building",
+   "tier": "metal",
+   "cost": {
+    "ammo.rocket.mlrs": 6,
+    "ammo.grenadelauncher.he": 57,
+    "ammo.rocket.basic": 8,
+    "ammo.rocket.hv": 67,
+    "explosive.timed": 4,
+    "grenade.beancan": 112,
+    "grenade.f1": 993,
+    "explosive.satchel": 23,
+    "ammo.rifle.explosive": 400
+   }
+  },
+  {
+   "key": "hqm.doorway",
+   "en": "Armored Doorway",
+   "ru": "МВК: дверной проём",
+   "group": "building",
+   "tier": "hqm",
+   "cost": {
+    "ammo.rocket.mlrs": 12,
+    "ammo.grenadelauncher.he": 114,
+    "ammo.rocket.basic": 15,
+    "ammo.rocket.hv": 134,
+    "explosive.timed": 8,
+    "grenade.beancan": 223,
+    "grenade.f1": 1986,
+    "explosive.satchel": 46,
+    "ammo.rifle.explosive": 799
+   }
+  },
+  {
+   "key": "twig.window",
+   "en": "Twig Window",
+   "ru": "Солома: оконный проём",
+   "group": "building",
+   "tier": "twig",
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 1,
+    "ammo.rocket.basic": 1,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 1,
+    "explosive.timed": 1,
+    "grenade.beancan": 1,
+    "grenade.f1": 1,
+    "explosive.satchel": 1,
+    "ammo.rifle.explosive": 2
+   }
+  },
+  {
+   "key": "wood.window",
+   "en": "Wooden Window",
+   "ru": "Дерево: оконный проём",
+   "group": "building",
+   "tier": "wood",
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 8,
+    "ammo.rocket.basic": 2,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 9,
+    "explosive.timed": 1,
+    "grenade.beancan": 13,
+    "grenade.f1": 59,
+    "explosive.satchel": 3,
+    "ammo.rifle.explosive": 49
+   }
+  },
+  {
+   "key": "stone.window",
+   "en": "Stone Window",
+   "ru": "Камень: оконный проём",
+   "group": "building",
+   "tier": "stone",
+   "cost": {
+    "ammo.rocket.mlrs": 3,
+    "ammo.grenadelauncher.he": 29,
+    "ammo.rocket.basic": 4,
+    "ammo.rocket.hv": 32,
+    "explosive.timed": 2,
+    "grenade.beancan": 46,
+    "grenade.f1": 182,
+    "explosive.satchel": 10,
+    "ammo.rifle.explosive": 185
+   }
+  },
+  {
+   "key": "metal.window",
+   "en": "Metal Window",
+   "ru": "Металл: оконный проём",
+   "group": "building",
+   "tier": "metal",
+   "cost": {
+    "ammo.rocket.mlrs": 6,
+    "ammo.grenadelauncher.he": 57,
+    "ammo.rocket.basic": 8,
+    "ammo.rocket.hv": 67,
+    "explosive.timed": 4,
+    "grenade.beancan": 112,
+    "grenade.f1": 993,
+    "explosive.satchel": 23,
+    "ammo.rifle.explosive": 400
+   }
+  },
+  {
+   "key": "hqm.window",
+   "en": "Armored Window",
+   "ru": "МВК: оконный проём",
+   "group": "building",
+   "tier": "hqm",
+   "cost": {
+    "ammo.rocket.mlrs": 12,
+    "ammo.grenadelauncher.he": 114,
+    "ammo.rocket.basic": 15,
+    "ammo.rocket.hv": 134,
+    "explosive.timed": 8,
+    "grenade.beancan": 223,
+    "grenade.f1": 1986,
+    "explosive.satchel": 46,
+    "ammo.rifle.explosive": 799
+   }
+  },
+  {
+   "key": "twig.halfwall",
+   "en": "Twig Half Wall",
+   "ru": "Солома: полустена",
+   "group": "building",
+   "tier": "twig",
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 1,
+    "ammo.rocket.basic": 1,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 1,
+    "explosive.timed": 1,
+    "grenade.beancan": 1,
+    "grenade.f1": 1,
+    "explosive.satchel": 1,
+    "ammo.rifle.explosive": 2
+   }
+  },
+  {
+   "key": "wood.halfwall",
+   "en": "Wooden Half Wall",
+   "ru": "Дерево: полустена",
+   "group": "building",
+   "tier": "wood",
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 8,
+    "ammo.rocket.basic": 2,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 9,
+    "explosive.timed": 1,
+    "grenade.beancan": 13,
+    "grenade.f1": 59,
+    "explosive.satchel": 3,
+    "ammo.rifle.explosive": 49
+   }
+  },
+  {
+   "key": "stone.halfwall",
+   "en": "Stone Half Wall",
+   "ru": "Камень: полустена",
+   "group": "building",
+   "tier": "stone",
+   "cost": {
+    "ammo.rocket.mlrs": 3,
+    "ammo.grenadelauncher.he": 29,
+    "ammo.rocket.basic": 4,
+    "ammo.rocket.hv": 32,
+    "explosive.timed": 2,
+    "grenade.beancan": 46,
+    "grenade.f1": 182,
+    "explosive.satchel": 10,
+    "ammo.rifle.explosive": 185
+   }
+  },
+  {
+   "key": "metal.halfwall",
+   "en": "Metal Half Wall",
+   "ru": "Металл: полустена",
+   "group": "building",
+   "tier": "metal",
+   "cost": {
+    "ammo.rocket.mlrs": 6,
+    "ammo.grenadelauncher.he": 57,
+    "ammo.rocket.basic": 8,
+    "ammo.rocket.hv": 67,
+    "explosive.timed": 4,
+    "grenade.beancan": 112,
+    "grenade.f1": 993,
+    "explosive.satchel": 23,
+    "ammo.rifle.explosive": 400
+   }
+  },
+  {
+   "key": "hqm.halfwall",
+   "en": "Armored Half Wall",
+   "ru": "МВК: полустена",
+   "group": "building",
+   "tier": "hqm",
+   "cost": {
+    "ammo.rocket.mlrs": 12,
+    "ammo.grenadelauncher.he": 114,
+    "ammo.rocket.basic": 15,
+    "ammo.rocket.hv": 134,
+    "explosive.timed": 8,
+    "grenade.beancan": 223,
+    "grenade.f1": 1986,
+    "explosive.satchel": 46,
+    "ammo.rifle.explosive": 799
+   }
+  },
+  {
+   "key": "door.wood",
+   "en": "Wooden Door",
+   "ru": "Деревянная дверь",
+   "group": "door",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 3,
+    "ammo.rocket.basic": 1,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 4,
+    "explosive.timed": 1,
+    "grenade.beancan": 6,
+    "grenade.f1": 23,
+    "explosive.satchel": 2,
+    "ammo.rifle.explosive": 19
+   }
+  },
+  {
+   "key": "door.metal",
+   "en": "Sheet Metal Door",
+   "ru": "Листовая дверь",
+   "group": "door",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 9,
+    "ammo.rocket.basic": 2,
+    "ammo.rocket.hv": 11,
+    "explosive.timed": 1,
+    "grenade.beancan": 18,
+    "grenade.f1": 50,
+    "explosive.satchel": 4,
+    "ammo.rifle.explosive": 63
+   }
+  },
+  {
+   "key": "door.garage",
+   "en": "Garage Door",
+   "ru": "Гаражная дверь",
+   "group": "door",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 3,
+    "ammo.grenadelauncher.he": 22,
+    "ammo.rocket.basic": 3,
+    "ammo.rocket.hv": 25,
+    "explosive.timed": 2,
+    "grenade.beancan": 42,
+    "grenade.f1": 120,
+    "explosive.satchel": 9,
+    "ammo.rifle.explosive": 150
+   }
+  },
+  {
+   "key": "door.armored",
+   "en": "Armored Door",
+   "ru": "Бронированная дверь",
+   "group": "door",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 4,
+    "ammo.grenadelauncher.he": 36,
+    "ammo.rocket.basic": 5,
+    "ammo.rocket.hv": 42,
+    "explosive.timed": 3,
+    "grenade.beancan": 69,
+    "grenade.f1": 200,
+    "explosive.satchel": 15,
+    "ammo.rifle.explosive": 250
+   }
+  },
+  {
+   "key": "door.wood.double",
+   "en": "Wood Double Door",
+   "ru": "Двойная деревянная дверь",
+   "group": "door",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 3,
+    "ammo.rocket.basic": 1,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 4,
+    "explosive.timed": 1,
+    "grenade.beancan": 6,
+    "grenade.f1": 23,
+    "explosive.satchel": 2,
+    "ammo.rifle.explosive": 19
+   }
+  },
+  {
+   "key": "door.metal.double",
+   "en": "Sheet Metal Double Door",
+   "ru": "Двойная листовая дверь",
+   "group": "door",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 9,
+    "ammo.rocket.basic": 2,
+    "ammo.rocket.hv": 11,
+    "explosive.timed": 1,
+    "grenade.beancan": 18,
+    "grenade.f1": 50,
+    "explosive.satchel": 4,
+    "ammo.rifle.explosive": 63
+   }
+  },
+  {
+   "key": "door.armored.double",
+   "en": "Armored Double Door",
+   "ru": "Двойная бронированная дверь",
+   "group": "door",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 4,
+    "ammo.grenadelauncher.he": 36,
+    "ammo.rocket.basic": 5,
+    "ammo.rocket.hv": 42,
+    "explosive.timed": 3,
+    "grenade.beancan": 69,
+    "grenade.f1": 200,
+    "explosive.satchel": 15,
+    "ammo.rifle.explosive": 250
+   }
+  },
+  {
+   "key": "hatch",
+   "en": "Ladder Hatch",
+   "ru": "Люк с лестницей",
+   "group": "door",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 9,
+    "ammo.rocket.basic": 2,
+    "ammo.rocket.hv": 11,
+    "explosive.timed": 1,
+    "grenade.beancan": 18,
+    "grenade.f1": 50,
+    "explosive.satchel": 4,
+    "ammo.rifle.explosive": 63
+   }
+  },
+  {
+   "key": "bars.wood",
+   "en": "Wooden Window Bars",
+   "ru": "Деревянная решётка",
+   "group": "window",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 8,
+    "ammo.rocket.basic": 2,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 9,
+    "explosive.timed": 1,
+    "grenade.beancan": 13,
+    "grenade.f1": 59,
+    "explosive.satchel": 3,
+    "ammo.rifle.explosive": 49
+   }
+  },
+  {
+   "key": "bars.metal",
+   "en": "Metal Window Bars",
+   "ru": "Металлическая решётка",
+   "group": "window",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 3,
+    "ammo.grenadelauncher.he": 29,
+    "ammo.rocket.basic": 4,
+    "ammo.rocket.hv": 34,
+    "explosive.timed": 2,
+    "grenade.beancan": 56,
+    "grenade.f1": 497,
+    "explosive.satchel": 12,
+    "ammo.rifle.explosive": 200
+   }
+  },
+  {
+   "key": "glass.strengthened",
+   "en": "Strengthened Glass Window",
+   "ru": "Укреплённое стекло",
+   "group": "window",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 2,
+    "ammo.grenadelauncher.he": 20,
+    "ammo.rocket.basic": 3,
+    "ammo.rocket.hv": 24,
+    "explosive.timed": 2,
+    "grenade.beancan": 39,
+    "grenade.f1": 348,
+    "explosive.satchel": 9,
+    "ammo.rifle.explosive": 140
+   }
+  },
+  {
+   "key": "window.armored",
+   "en": "Reinforced Glass Window",
+   "ru": "Бронированное окно",
+   "group": "window",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 3,
+    "ammo.grenadelauncher.he": 29,
+    "ammo.rocket.basic": 4,
+    "ammo.rocket.hv": 34,
+    "explosive.timed": 2,
+    "grenade.beancan": 56,
+    "grenade.f1": 497,
+    "explosive.satchel": 12,
+    "ammo.rifle.explosive": 200
+   }
+  },
+  {
+   "key": "embrasure.h",
+   "en": "Metal horizontal embrasure",
+   "ru": "Металлическая бойница (гориз.)",
+   "group": "window",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 3,
+    "ammo.grenadelauncher.he": 28,
+    "ammo.rocket.basic": 4,
+    "ammo.rocket.fire": 2,
+    "ammo.rocket.hv": 31,
+    "explosive.timed": 2,
+    "grenade.beancan": 59,
+    "grenade.f1": 286,
+    "explosive.satchel": 13,
+    "ammo.rifle.explosive": 173
+   }
+  },
+  {
+   "key": "shopfront.metal",
+   "en": "Metal Shop Front",
+   "ru": "Металлическая витрина",
+   "group": "window",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 5,
+    "ammo.grenadelauncher.he": 43,
+    "ammo.rocket.basic": 6,
+    "ammo.rocket.hv": 50,
+    "explosive.timed": 3,
+    "grenade.beancan": 99,
+    "grenade.f1": 7229,
+    "explosive.satchel": 18,
+    "ammo.rifle.explosive": 300
+   }
+  },
+  {
+   "key": "floor.grill",
+   "en": "Floor grill",
+   "ru": "Решётчатый пол",
+   "group": "window",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 9,
+    "ammo.rocket.basic": 2,
+    "ammo.rocket.hv": 11,
+    "explosive.timed": 1,
+    "grenade.beancan": 18,
+    "grenade.f1": 50,
+    "explosive.satchel": 4,
+    "ammo.rifle.explosive": 63
+   }
+  },
+  {
+   "key": "gate.wood",
+   "en": "High External Wooden Gate",
+   "ru": "Высокие деревянные ворота",
+   "group": "gate",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 2,
+    "ammo.grenadelauncher.he": 16,
+    "ammo.rocket.basic": 3,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 18,
+    "explosive.timed": 2,
+    "grenade.beancan": 26,
+    "grenade.f1": 118,
+    "explosive.satchel": 6,
+    "ammo.rifle.explosive": 98
+   }
+  },
+  {
+   "key": "gate.stone",
+   "en": "High External Stone Gate",
+   "ru": "Высокие каменные ворота",
+   "group": "gate",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 3,
+    "ammo.grenadelauncher.he": 29,
+    "ammo.rocket.basic": 4,
+    "ammo.rocket.hv": 32,
+    "explosive.timed": 2,
+    "grenade.beancan": 46,
+    "grenade.f1": 182,
+    "explosive.satchel": 10,
+    "ammo.rifle.explosive": 185
+   }
+  },
+  {
+   "key": "ext.wood",
+   "en": "High External Wooden Wall",
+   "ru": "Высокая деревянная стена",
+   "group": "gate",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 2,
+    "ammo.grenadelauncher.he": 16,
+    "ammo.rocket.basic": 3,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 18,
+    "explosive.timed": 2,
+    "grenade.beancan": 26,
+    "grenade.f1": 118,
+    "explosive.satchel": 6,
+    "ammo.rifle.explosive": 98
+   }
+  },
+  {
+   "key": "ext.stone",
+   "en": "High External Stone Wall",
+   "ru": "Высокая каменная стена",
+   "group": "gate",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 3,
+    "ammo.grenadelauncher.he": 29,
+    "ammo.rocket.basic": 4,
+    "ammo.rocket.hv": 32,
+    "explosive.timed": 2,
+    "grenade.beancan": 46,
+    "grenade.f1": 182,
+    "explosive.satchel": 10,
+    "ammo.rifle.explosive": 185
+   }
+  },
+  {
+   "key": "gate.cell",
+   "en": "Prison Cell Gate",
+   "ru": "Тюремная решётка-дверь",
+   "group": "gate",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 2,
+    "ammo.grenadelauncher.he": 11,
+    "ammo.rocket.basic": 2,
+    "ammo.rocket.hv": 13,
+    "explosive.timed": 1,
+    "grenade.beancan": 21,
+    "grenade.f1": 60,
+    "explosive.satchel": 5,
+    "ammo.rifle.explosive": 75
+   }
+  },
+  {
+   "key": "gate.chainlink",
+   "en": "Chainlink Fence Gate",
+   "ru": "Ворота сетки-рабицы",
+   "group": "gate",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 3,
+    "ammo.rocket.basic": 1,
+    "ammo.rocket.hv": 3,
+    "explosive.timed": 1,
+    "grenade.beancan": 5,
+    "grenade.f1": 15,
+    "explosive.satchel": 1,
+    "ammo.rifle.explosive": 15
+   }
+  },
+  {
+   "key": "turret.auto",
+   "en": "Auto Turret",
+   "ru": "Автотурель",
+   "group": "deployable",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 3,
+    "ammo.grenadelauncher.he": 16,
+    "ammo.rocket.basic": 4,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 3,
+    "explosive.timed": 1,
+    "grenade.beancan": 16,
+    "grenade.f1": 10,
+    "explosive.satchel": 2,
+    "ammo.rifle.explosive": 112
+   }
+  },
+  {
+   "key": "turret.sam",
+   "en": "SAM Site",
+   "ru": "ПВО (SAM)",
+   "group": "deployable",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 3,
+    "ammo.grenadelauncher.he": 16,
+    "ammo.rocket.basic": 4,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 34,
+    "explosive.timed": 1,
+    "grenade.beancan": 16,
+    "grenade.f1": 20,
+    "explosive.satchel": 2,
+    "ammo.rifle.explosive": 200
+   }
+  },
+  {
+   "key": "turret.flame",
+   "en": "Flame Turret",
+   "ru": "Огнемётная турель",
+   "group": "deployable",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 8,
+    "ammo.rocket.basic": 2,
+    "ammo.rocket.hv": 1,
+    "explosive.timed": 1,
+    "grenade.beancan": 7,
+    "grenade.f1": 5,
+    "explosive.satchel": 1,
+    "ammo.rifle.explosive": 34
+   }
+  },
+  {
+   "key": "trap.shotgun",
+   "en": "Shotgun Trap",
+   "ru": "Дробовик-ловушка",
+   "group": "deployable",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 8,
+    "ammo.rocket.basic": 2,
+    "ammo.rocket.hv": 1,
+    "explosive.timed": 1,
+    "grenade.beancan": 7,
+    "grenade.f1": 5,
+    "explosive.satchel": 1,
+    "ammo.rifle.explosive": 34
+   }
+  },
+  {
+   "key": "tc",
+   "en": "Tool Cupboard",
+   "ru": "Шкаф (ТС)",
+   "group": "deployable",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 2,
+    "ammo.rocket.basic": 1,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 2,
+    "explosive.timed": 1,
+    "grenade.beancan": 4,
+    "grenade.f1": 43,
+    "explosive.satchel": 1,
+    "ammo.rifle.explosive": 10
+   }
+  },
+  {
+   "key": "box.large",
+   "en": "Large Wood Box",
+   "ru": "Большой ящик",
+   "group": "deployable",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 1,
+    "ammo.grenadelauncher.he": 5,
+    "ammo.rocket.basic": 1,
+    "ammo.rocket.fire": 1,
+    "ammo.rocket.hv": 2,
+    "explosive.timed": 1,
+    "grenade.beancan": 5,
+    "grenade.f1": 4,
+    "explosive.satchel": 1,
+    "ammo.rifle.explosive": 34
+   }
+  },
+  {
+   "key": "vending",
+   "en": "Vending Machine",
+   "ru": "Торговый автомат",
+   "group": "deployable",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 8,
+    "ammo.grenadelauncher.he": 70,
+    "ammo.rocket.basic": 10,
+    "ammo.rocket.hv": 84,
+    "explosive.timed": 3,
+    "grenade.beancan": 139,
+    "grenade.f1": 1241,
+    "explosive.satchel": 15,
+    "ammo.rifle.explosive": 499
+   }
+  },
+  {
+   "key": "wb3",
+   "en": "Workbench Level 3",
+   "ru": "Верстак 3 уровня",
+   "group": "deployable",
+   "tier": null,
+   "cost": {
+    "ammo.rocket.mlrs": 5,
+    "ammo.grenadelauncher.he": 42,
+    "ammo.rocket.basic": 6,
+    "ammo.rocket.fire": 2,
+    "ammo.rocket.hv": 46,
+    "explosive.timed": 2,
+    "grenade.beancan": 89,
+    "grenade.f1": 429,
+    "explosive.satchel": 10,
+    "ammo.rifle.explosive": 259
+   }
+  }
+ ]
+}

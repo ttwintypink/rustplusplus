@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111214">
+<title>MF CLNX — панель клана</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/dashboard.css">
+</head>
+<body>
+<header id="topbar"></header>
+<main class="page">
+    <div id="banners"></div>
+
+    <div class="page-head" data-route="/">
+        <div>
+            <h1 id="server-title">Сервер</h1>
+            <p id="server-sub">Подключение к боту…</p>
+        </div>
+        <div class="row">
+            <button class="btn sm" id="notify-btn" type="button"></button>
+        </div>
+    </div>
+    <div class="page-head hidden" data-route="/team"><div><h1>Тиммейты</h1><p>Онлайн, статус и квадрат на карте — в реальном времени.</p></div></div>
+    <div class="page-head hidden" data-route="/devices"><div><h1>Устройства</h1><p>Переключатели, группы, тревоги и мониторы хранилищ. Изменения сразу видны в Discord и в игре.</p></div></div>
+    <div class="page-head hidden" data-route="/events"><div><h1>События и чат</h1><p>Лента событий сервера и общий чат: игра, Discord и сайт.</p></div></div>
+
+    <section class="grid grid-main">
+        <div class="stack">
+            <div class="card accent" data-route="/" id="server-card">
+                <div class="stats" id="server-stats">
+                    <div class="stat"><span class="label">Онлайн</span><span class="value skeleton" style="width:90px"></span></div>
+                    <div class="stat"><span class="label">Вайп</span><span class="value skeleton" style="width:90px"></span></div>
+                    <div class="stat"><span class="label">Время в игре</span><span class="value skeleton" style="width:90px"></span></div>
+                    <div class="stat"><span class="label">Карта</span><span class="value skeleton" style="width:90px"></span></div>
+                </div>
+                <div class="world" id="world"></div>
+            </div>
+
+            <div class="card" data-route="/ /devices">
+                <div class="card-head">
+                    <h2>Устройства</h2>
+                    <span class="count" id="devices-count"></span>
+                </div>
+                <div class="chips" id="device-filter" role="tablist" aria-label="Тип устройства">
+                    <button class="chip active" data-f="all" type="button">Все</button>
+                    <button class="chip" data-f="switch" type="button">Свитчи</button>
+                    <button class="chip" data-f="group" type="button">Группы</button>
+                    <button class="chip" data-f="alarm" type="button">Тревоги</button>
+                    <button class="chip" data-f="storageMonitor" type="button">Мониторы</button>
+                </div>
+                <div class="devices" id="devices"></div>
+            </div>
+
+            <div class="card" data-route="/ /events">
+                <div class="card-head">
+                    <h2>События</h2>
+                    <div class="chips" id="event-filter">
+                        <button class="chip active" data-f="all" type="button">Все</button>
+                        <button class="chip" data-f="important" type="button">Важные</button>
+                        <button class="chip" data-f="chat" type="button">Чат</button>
+                    </div>
+                </div>
+                <div class="feed" id="feed"></div>
+                <form class="chat-form" id="chat-form" autocomplete="off">
+                    <input class="input name" id="chat-name" maxlength="32" placeholder="Ваш ник" aria-label="Ваш ник">
+                    <input class="input" id="chat-text" maxlength="200" placeholder="Сообщение в тимчат (игра + Discord)" aria-label="Сообщение">
+                    <button class="btn primary" type="submit" id="chat-send" title="Отправить"></button>
+                </form>
+            </div>
+        </div>
+
+        <div class="stack">
+            <div class="card" data-route="/ /team">
+                <div class="card-head">
+                    <h2>Тиммейты</h2>
+                    <span class="count" id="team-count"></span>
+                </div>
+                <div class="list" id="team"></div>
+            </div>
+
+            <div class="card" data-route="/ /events">
+                <div class="card-head"><h2>Таймеры клана</h2></div>
+                <div class="list" id="timers"></div>
+                <form class="timer-form" id="timer-form" autocomplete="off">
+                    <input class="input" id="timer-label" maxlength="60" placeholder="Что ждём? (апкип, рейд, груз…)" aria-label="Название таймера">
+                    <div class="row">
+                        <input class="input" id="timer-min" inputmode="numeric" value="15" aria-label="Минут" style="width:84px">
+                        <span class="muted small">мин</span>
+                        <div class="quick" id="timer-quick">
+                            <button type="button" data-m="5">5</button><button type="button" data-m="15">15</button>
+                            <button type="button" data-m="30">30</button><button type="button" data-m="60">60</button>
+                        </div>
+                        <span class="spacer"></span>
+                        <button class="btn sm primary" type="submit" id="timer-add"></button>
+                    </div>
+                </form>
+                <p class="muted small" style="margin-top:8px">Таймер видят все, по окончании бот напишет в тимчат игры.</p>
+            </div>
+
+            <div class="card" data-route="/">
+                <div class="card-head"><h2>Калькуляторы</h2></div>
+                <div class="grid grid-2 tools-links">
+                    <a class="tool-link" href="/raid"><span class="icon lg" id="ic-raid"></span><span><b>Рейд</b><small>Сколько C4, ракет, серы</small></span></a>
+                    <a class="tool-link" href="/craft"><span class="icon lg" id="ic-craft"></span><span><b>Крафт</b><small>Дерево ресурсов и склад</small></span></a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<script src="/socket.io/socket.io.min.js"></script>
+<script src="/assets/app.js"></script>
+<script src="/assets/dashboard.js"></script>
+</body>
+</html>
