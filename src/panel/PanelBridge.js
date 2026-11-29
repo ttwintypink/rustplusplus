@@ -13,8 +13,9 @@
     Переменные окружения:
       PANEL_PORT  — порт моста (по умолчанию 3010)
       PANEL_HOST  — хост прослушивания (по умолчанию 0.0.0.0)
-      PANEL_TOKEN — секретный токен панели (если задан, панель обязана
-                    передать его в handshake.auth.token)
+      PANEL_PASSWORD — пароль входа на сайт (по умолчанию MF-CLNX; поддерживается и
+                    старое имя PANEL_TOKEN). Сайт просит пароль, затем получает токен
+                    сессии и передаёт его в handshake.auth.token
 
     Подключение панели: io('http://<ip бота>:<PANEL_PORT>', { auth: { token } })
     Протокол полностью совпадает с демо-мостом панели — менять панель не нужно.
@@ -25,6 +26,8 @@ const Http = require('http');
 const Path = require('path');
 
 const Branding = require('../util/branding.js');
+const PanelAuth = require('./PanelAuth.js');
+const PanelStore = require('./PanelStore.js');
 
 const POLL_INTERVAL_MS = 3000;      /* Страховочный опрос, основная синхронизация — по событиям */
 const SYNC_DEBOUNCE_MS = 40;        /* Склейка пачки изменений в один патч */
@@ -33,6 +36,11 @@ const MAX_EVENTS = 150;
 const EVENTS_IN_STATE = 60;
 const MAX_CHAT_LENGTH = 200;
 const MAX_AUTHOR_LENGTH = 32;
+const MAX_TIMERS = 50;
+const MAX_TIMER_LABEL = 60;
+const MIN_TIMER_SEC = 5;
+const MAX_TIMER_SEC = 30 * 24 * 3600;
+const MAX_JSON_BODY = 2048;
 
 /* --- Состояние синхронизации --- */
 const current = {
@@ -54,6 +62,7 @@ const panelToggles = new Map();     /* serverId:deviceId -> { active, ts } (пе
 let eventCounter = 0;
 const eventHistory = new Array();
 let lastPatchJson = null;
+const timerHandles = new Map();   /* id таймера -> setTimeout */
 
 /* ============================================================
  * События
@@ -68,6 +77,8 @@ function emitEvent(event) {
     };
     eventHistory.push(full);
     if (eventHistory.length > MAX_EVENTS) eventHistory.shift();
+    PanelStore.data.events = eventHistory;
+    PanelStore.save();
     if (io !== null) io.emit('panel:event', full);
     return full;
 }
@@ -123,7 +134,11 @@ function buildState() {
         servers: current.servers,
         team: team,
         devices: devices,
-        events: eventHistory.slice(-EVENTS_IN_STATE)
+        events: eventHistory.slice(-EVENTS_IN_STATE),
+        timers: PanelStore.data.timers,
+        serverTime: Date.now(),
+        security: { defaultPassword: PanelAuth.isDefaultPassword() },
+        storage: require('../persistence/Persistence.js').status().mode
     };
 }
 
@@ -354,6 +369,165 @@ function pollDevice(client, guildId, list, prevMap, deviceState) {
 }
 
 /* ============================================================
+ * Общие таймеры клана (сохраняются в БД, срабатывают даже после рестарта)
+ * ============================================================ */
+
+function broadcastTimers() {
+    if (io !== null) io.emit('panel:timers', PanelStore.data.timers);
+}
+
+function scheduleTimer(timer) {
+    clearTimeout(timerHandles.get(timer.id));
+    const delay = Math.max(0, timer.endTs - Date.now());
+    /* setTimeout не держит > 24.8 суток: для длинных таймеров перепроверяем */
+    const handle = setTimeout(() => fireTimer(timer.id), Math.min(delay, 2147000000));
+    if (handle.unref) handle.unref();
+    timerHandles.set(timer.id, handle);
+}
+
+function fireTimer(id) {
+    const timers = PanelStore.data.timers;
+    const index = timers.findIndex(x => x.id === id);
+    if (index === -1) return;
+    const timer = timers[index];
+
+    if (timer.endTs - Date.now() > 1000) { scheduleTimer(timer); return; }   /* длинный таймер */
+
+    timers.splice(index, 1);
+    timerHandles.delete(id);
+    PanelStore.save();
+
+    const late = Date.now() - timer.endTs > 15000;
+    emitEvent({
+        kind: 'system', important: true, actor: timer.author || '',
+        title: `⏰ Таймер: ${timer.label}`,
+        message: late ? 'Время вышло (пока бот был выключен)' : 'Время вышло'
+    });
+    broadcastTimers();
+
+    /* Дублируем в командный чат игры на всех активных серверах */
+    try {
+        for (const guildId of Object.keys(clientRef.rustplusInstances || {})) {
+            const rustplus = clientRef.rustplusInstances[guildId];
+            if (rustplus && rustplus.isOperational) rustplus.sendInGameMessage(`Таймер «${timer.label}»: время вышло!`);
+        }
+    }
+    catch (e) { /* Бот может быть не в игре */ }
+}
+
+function restoreTimers() {
+    for (const timer of PanelStore.data.timers) scheduleTimer(timer);
+}
+
+function addTimer(data) {
+    const label = `${data && data.label ? data.label : ''}`.replace(/[\u0000-\u001f\u007f<>]/g, '').trim()
+        .slice(0, MAX_TIMER_LABEL);
+    const seconds = Math.floor(Number(data && data.seconds));
+    if (!label) return { ok: false, error: 'Введите название таймера' };
+    if (!(seconds >= MIN_TIMER_SEC && seconds <= MAX_TIMER_SEC)) {
+        return { ok: false, error: 'Время таймера: от 5 секунд до 30 суток' };
+    }
+    if (PanelStore.data.timers.length >= MAX_TIMERS) return { ok: false, error: 'Слишком много таймеров' };
+
+    const timer = {
+        id: `${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`,
+        label: label, endTs: Date.now() + seconds * 1000, createdTs: Date.now(),
+        author: sanitizeAuthor(data.author) || 'Игрок'
+    };
+    PanelStore.data.timers.push(timer);
+    PanelStore.data.timers.sort((a, b) => a.endTs - b.endTs);
+    PanelStore.save();
+    scheduleTimer(timer);
+    broadcastTimers();
+    return { ok: true, timer: timer };
+}
+
+function removeTimer(id) {
+    const timers = PanelStore.data.timers;
+    const index = timers.findIndex(x => x.id === id);
+    if (index === -1) return false;
+    timers.splice(index, 1);
+    clearTimeout(timerHandles.get(id));
+    timerHandles.delete(id);
+    PanelStore.save();
+    broadcastTimers();
+    return true;
+}
+
+/* ============================================================
+ * HTTP API входа (пароль -> токен сессии)
+ * ============================================================ */
+
+function clientIp(req) {
+    if (process.env.PANEL_TRUST_PROXY === 'true' && req.headers['x-forwarded-for']) {
+        return `${req.headers['x-forwarded-for']}`.split(',')[0].trim();
+    }
+    return req.socket.remoteAddress || 'unknown';
+}
+
+function sendJson(res, code, body) {
+    res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify(body));
+}
+
+function readJsonBody(req, callback) {
+    let size = 0;
+    const chunks = [];
+    let done = false;
+    req.on('data', (chunk) => {
+        size += chunk.length;
+        if (size > MAX_JSON_BODY && !done) {
+            done = true;
+            req.destroy();
+            return;
+        }
+        chunks.push(chunk);
+    });
+    req.on('end', () => {
+        if (done) return;
+        done = true;
+        try { callback(null, JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); }
+        catch (e) { callback(e); }
+    });
+    req.on('error', () => { done = true; });
+}
+
+function bearer(req) {
+    const header = `${req.headers.authorization || ''}`;
+    return header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+}
+
+/* true, если запрос обработан как /api/* */
+function handleApi(req, res, urlPath) {
+    if (urlPath === '/api/login' && req.method === 'POST') {
+        readJsonBody(req, (err, body) => {
+            if (err) return sendJson(res, 400, { ok: false, error: 'bad_request' });
+            const result = PanelAuth.login(clientIp(req), body.password, req.headers['user-agent']);
+            if (result.ok) return sendJson(res, 200, { ok: true, token: result.token });
+            if (result.status === 429) {
+                res.setHeader('Retry-After', String(result.retryAfter));
+                return sendJson(res, 429, { ok: false, error: 'too_many_attempts', retryAfter: result.retryAfter });
+            }
+            return sendJson(res, 401, { ok: false, error: 'wrong_password' });
+        });
+        return true;
+    }
+
+    if (urlPath === '/api/session' && req.method === 'GET') {
+        sendJson(res, PanelAuth.verifyToken(bearer(req)) ? 200 : 401, { ok: PanelAuth.verifyToken(bearer(req)) });
+        return true;
+    }
+
+    if (urlPath === '/api/logout' && req.method === 'POST') {
+        PanelAuth.logout(bearer(req));
+        sendJson(res, 200, { ok: true });
+        return true;
+    }
+
+    return false;
+}
+
+/* ============================================================
  * Мгновенная синхронизация (вызывается из ядра бота)
  * ============================================================ */
 
@@ -515,8 +689,10 @@ function sendHtml(res, name, code) {
 }
 
 function handlePanelRequest(req, res) {
+    const apiPath = (req.url || '/').split('?')[0];
+
     /* JSON-инфо о мосте (для мониторинга) */
-    if (req.url === '/api/info') {
+    if (apiPath === '/api/info') {
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({
             name: Branding.botName,
@@ -526,6 +702,8 @@ function handlePanelRequest(req, res) {
         }));
         return;
     }
+
+    if (apiPath.startsWith('/api/') && handleApi(req, res, apiPath)) return;
 
     if (req.method !== 'GET' && req.method !== 'HEAD') {
         res.writeHead(405, { 'Content-Type': 'text/plain' });
@@ -551,6 +729,12 @@ function handlePanelRequest(req, res) {
         return;
     }
 
+    /* Старая (скомпилированная) версия панели осталась по адресу /classic */
+    if (urlPath === '/classic' || urlPath === '/classic/') {
+        sendHtml(res, 'index.html');
+        return;
+    }
+
     /* /tools -> /tools/ (чтобы работали относительные пути) */
     if (urlPath === '/tools') {
         res.writeHead(301, { Location: '/tools/' });
@@ -571,9 +755,9 @@ function handlePanelRequest(req, res) {
         return;
     }
 
-    /* SPA-фоллбек: путь без расширения ведёт на index.html */
+    /* Главная и любые пути без расширения -> новая панель */
     if (!Path.extname(urlPath)) {
-        sendHtml(res, 'index.html');
+        sendHtml(res, 'dashboard.html');
         return;
     }
 
@@ -588,9 +772,18 @@ module.exports = {
 
     start: function (client) {
         clientRef = client;
+
+        /* Данные панели (сессии, таймеры, история) - после восстановления из БД */
+        PanelStore.load();
+        if (Array.isArray(PanelStore.data.events)) {
+            eventHistory.length = 0;
+            eventHistory.push(...PanelStore.data.events.slice(-MAX_EVENTS));
+            PanelStore.data.events = eventHistory;
+        }
+        restoreTimers();
+
         const port = parseInt(process.env.PANEL_PORT || '3010', 10);
         const host = process.env.PANEL_HOST || '0.0.0.0';
-        const token = process.env.PANEL_TOKEN || null;
 
         const httpServer = Http.createServer((req, res) => {
             try {
@@ -609,10 +802,10 @@ module.exports = {
             pingInterval: 25000
         });
 
-        /* Авторизация панели (только если PANEL_TOKEN задан) */
+        /* Авторизация: токен сессии (выдаётся после ввода пароля) или сам пароль */
         io.use((socket, next) => {
-            if (token === null) return next();
-            if (socket.handshake.auth && socket.handshake.auth.token === token) return next();
+            const auth = socket.handshake.auth || {};
+            if (PanelAuth.verifyToken(auth.token)) return next();
             return next(new Error('unauthorized'));
         });
 
@@ -728,15 +921,25 @@ module.exports = {
                 }
             });
 
+            /* Общие таймеры */
+            socket.on('timer:add', (data, ack) => {
+                const result = addTimer(data || {});
+                if (ack) ack(result.ok ? { ok: true } : result);
+            });
+            socket.on('timer:remove', (data, ack) => {
+                const ok = removeTimer(`${data && data.id}`);
+                if (ack) ack({ ok: ok });
+            });
+
             socket.on('disconnect', () => {
                 client.log(client.intlGet(null, 'infoCap'), `Panel disconnected: ${socket.id}`);
             });
         });
 
-        if (token === null) {
+        if (PanelAuth.isDefaultPassword()) {
             client.log(client.intlGet(null, 'warningCap'),
-                'PANEL_TOKEN is not set — the web panel is accessible without a password. ' +
-                'Set PANEL_TOKEN to protect it.');
+                `Web panel password is the default (${PanelAuth.DEFAULT_PASSWORD}). ` +
+                'Set PANEL_PASSWORD to change it.');
         }
 
         httpServer.listen(port, host, () => {

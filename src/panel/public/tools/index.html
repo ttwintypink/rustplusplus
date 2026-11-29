@@ -99,6 +99,31 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .hidden { display: none !important; }
 .author { display: flex; align-items: center; gap: 8px; }
 .author input { width: 140px; padding: 7px 10px; }
+
+.inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-top: 10px; }
+.inv-item { display: flex; align-items: center; gap: 8px; background: var(--muted); border: 1px solid var(--border); border-radius: 12px; padding: 7px 9px; }
+.inv-item input { width: 100%; min-width: 0; padding: 7px 8px; text-align: right; }
+.inv-item .nm { font-size: 12.5px; line-height: 1.15; flex: 1; min-width: 0; }
+textarea.quick {
+    width: 100%; min-height: 64px; resize: vertical; background: var(--muted); color: var(--fg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; font: inherit; outline: none;
+}
+textarea.quick:focus { border-color: var(--primary); }
+.can { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-bottom: 1px solid var(--border); cursor: pointer; }
+.can:hover { background: #ffffff08; }
+.can:last-child { border-bottom: 0; }
+.can .cnt { font-size: 20px; font-weight: 800; color: var(--primary); min-width: 54px; text-align: right; font-variant-numeric: tabular-nums; }
+.can .cnt.zero { color: var(--muted-fg); }
+.can .why { font-size: 12px; color: var(--muted-fg); }
+.step { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.step:last-child { border-bottom: 0; }
+.step .n { width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: var(--primary-fg); font-weight: 800;
+    display: flex; align-items: center; justify-content: center; flex: none; }
+.step .mat { font-size: 13px; color: var(--muted-fg); margin-top: 2px; }
+.ok { color: var(--ok); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+.verdict { padding: 11px 14px; border-radius: 12px; font-weight: 700; margin: 10px 0; }
+.verdict.good { background: #4ade8018; border: 1px solid #4ade8044; color: var(--ok); }
+.verdict.short { background: #f8717115; border: 1px solid #f8717144; color: #fecaca; }
 </style>
 </head>
 <body>
@@ -107,6 +132,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     <div class="tabs">
         <button class="tab active" data-tab="raid">💥 Рейд</button>
         <button class="tab" data-tab="craft">🛠 Крафт</button>
+        <button class="tab" data-tab="inv">🎒 Склад</button>
     </div>
     <div class="author small muted" title="Подпись при отправке в чат команды">
         <span>Ник:</span><input type="text" id="author" maxlength="32" placeholder="Игрок">
@@ -176,10 +202,41 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         </div>
     </div>
 </section>
+<!-- ================= СКЛАД ================= -->
+<section id="tab-inv" class="hidden">
+    <div class="grid">
+        <div class="card">
+            <h2>1. Что у вас есть</h2>
+            <div class="muted small">Впишите ресурсы текстом — например: <i>сера 5000, порох 2000, уголь 8к, фраги 3000</i> — или заполните ячейки ниже.</div>
+            <textarea class="quick" id="inv-text" placeholder="сера 5000, порох 2000, уголь 8к, взрывчатка 20"></textarea>
+            <div class="actions" style="margin-top:8px">
+                <button class="btn primary" id="inv-parse">Распознать</button>
+                <button class="btn" id="inv-clear">Очистить склад</button>
+            </div>
+            <div class="inv-grid" id="inv-grid"></div>
+            <div class="muted small" style="margin-top:12px">Добавить любой другой предмет:</div>
+            <input type="search" id="inv-search" placeholder="Поиск: Tech Trash, Gears, Cloth…" autocomplete="off">
+            <div class="list" id="inv-results" style="max-height:180px"></div>
+        </div>
+        <div class="card">
+            <h2>2. Что из этого получится</h2>
+            <div class="muted small">Считаем с учётом готовых деталей на складе (порох, взрывчатка…). Нажмите на строку — покажу, как крафтить по шагам.</div>
+            <div id="inv-can"></div>
+            <div class="muted small" style="margin-top:12px">Любой другой предмет:</div>
+            <input type="search" id="inv-find" placeholder="Что хотите скрафтить? Assault Rifle, Workbench…" autocomplete="off">
+            <div class="list" id="inv-find-results" style="max-height:180px"></div>
+        </div>
+    </div>
+    <div class="card" id="inv-plan-card" style="margin-top:16px">
+        <h2>3. План крафта</h2>
+        <div id="inv-plan"><div class="empty">Выберите предмет справа — здесь появится пошаговая инструкция.</div></div>
+    </div>
+</section>
 </main>
 
 <div class="toast" id="toast"></div>
 
+<script src="/assets/gate.js"></script>
 <script>
 (function () {
     'use strict';
@@ -275,12 +332,17 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     }
 
     /* ---------------- Крафт: раскладка рецептов ---------------- */
-    function expand(roots, mode) {
+    function expand(roots, mode, stock) {
         /* roots: { id: qty }. mode: 'raw' - до сырья, 'one' - только первый уровень.
-           Возвращает { raw: {id: qty}, crafts: {id: число крафтов}, wbLevel, time }.
+           stock (необязательно): { id: qty } - готовые детали на складе, они используются до крафта.
+           Возвращает { raw, crafts, wbLevel, time, used, order }:
+             raw    - сырьё, которое нужно (без учёта склада сырья),
+             crafts - сколько раз крафтим каждый предмет,
+             used   - сколько готовых деталей взято со склада,
+             order  - порядок крафта (сначала детали, потом итог).
            Спрос копится по предметам и раскрывается в топологическом порядке
            (родители раньше детей), чтобы округлять число крафтов один раз на предмет. */
-        var demand = {}, crafts = {}, raw = {}, time = 0, wb = 0, order = [], seen = {};
+        var demand = {}, crafts = {}, raw = {}, used = {}, time = 0, wb = 0, order = [], seen = {}, done = [];
         Object.keys(roots).forEach(function (id) { demand[id] = (demand[id] || 0) + roots[id]; });
 
         function walk(id, depth) {
@@ -296,9 +358,15 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
             var need = demand[id] || 0;
             if (!need) return;
             var rec = R[id], isRoot = Object.prototype.hasOwnProperty.call(roots, id);
+            if (!isRoot && stock && stock[id] > 0) {
+                var u = Math.min(stock[id], need);
+                used[id] = u; need -= u; demand[id] = need;
+                if (!need) return;
+            }
             if (mode === 'one' && !isRoot) { raw[id] = (raw[id] || 0) + need; return; }
             var n = Math.ceil(need / (rec.y || 1));
             crafts[id] = (crafts[id] || 0) + n;
+            done.push(id);
             time += (rec.t || 0) * n;
             if (rec.w) wb = Math.max(wb, WB_LEVEL[rec.w] || 0);
             rec.i.forEach(function (ing) { demand[ing[0]] = (demand[ing[0]] || 0) + ing[1] * n; });
@@ -308,7 +376,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         Object.keys(demand).forEach(function (id) {
             if (!R[id]) raw[id] = (raw[id] || 0) + demand[id];
         });
-        return { raw: raw, crafts: crafts, wbLevel: wb, time: time };
+        return { raw: raw, crafts: crafts, wbLevel: wb, time: time, used: used, order: done.reverse() };
     }
 
     var sulfurCache = {};
@@ -453,6 +521,24 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         if (toolIds.some(function (id) { return !R[id]; })) {
             out.appendChild(el('div', { class: 'muted small', style: 'margin-top:8px',
                 text: 'Часть взрывчаты (например, 40мм HE) не крафтится — только лут, в сырьё не входит.' }));
+        }
+
+        /* Хватает ли ресурсов со склада */
+        if (hasInv()) {
+            var toCraft = {};
+            Object.keys(rawRoots).forEach(function (id) {
+                var left = rawRoots[id] - (inv[id] || 0);
+                if (left > 0 && R[id]) toCraft[id] = left;
+            });
+            var ex2 = expand(toCraft, 'raw', inv), lacks = [];
+            Object.keys(ex2.raw).forEach(function (k) { var l = ex2.raw[k] - (inv[k] || 0); if (l > 0) lacks.push({ id: k, lack: l }); });
+            Object.keys(rawRoots).forEach(function (id) { if (!R[id] && rawRoots[id] > (inv[id] || 0)) lacks.push({ id: id, lack: rawRoots[id] - (inv[id] || 0) }); });
+            out.appendChild(el('div', { class: 'verdict ' + (lacks.length ? 'short' : 'good'),
+                text: lacks.length ? '⚠️ По вашему складу не хватает: ' + lacks.map(function (x) { return itemName(x.id) + ' ' + fmt(x.lack); }).join(', ')
+                    : '✅ По вашему складу на этот рейд ресурсов хватает.' }));
+        }
+        else {
+            out.appendChild(el('div', { class: 'muted small', style: 'margin-top:10px', text: 'Совет: заполните вкладку «Склад» — тогда я проверю, хватает ли вам ресурсов на этот рейд.' }));
         }
 
         var summary = 'Рейд: ' + ids.map(function (id) { return byTargetId[id].name + '×' + raid.cart[id]; }).join(', ') +
@@ -603,16 +689,21 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
     /* ---------------- Ссылка на состояние (#raid=... / #craft=...) ---------------- */
     var hashLock = false;
-    function activeTab() { return $('#tab-raid').classList.contains('hidden') ? 'craft' : 'raid'; }
+    function activeTab() {
+        if (!$('#tab-inv').classList.contains('hidden')) return 'inv';
+        return $('#tab-raid').classList.contains('hidden') ? 'craft' : 'raid';
+    }
     function saveHash() {
         if (hashLock) return;
-        var tab = activeTab(), cart = tab === 'raid' ? raid.cart : craft.cart;
+        var tab = activeTab();
+        if (tab === 'inv') { try { history.replaceState(null, '', '#inv'); } catch (e) { /* ignore */ } return; }
+        var cart = tab === 'raid' ? raid.cart : craft.cart;
         var parts = Object.keys(cart).map(function (id) { return encodeURIComponent(id) + '~' + cart[id]; });
         var h = parts.length ? '#' + tab + '=' + parts.join(',') : '#' + tab;
         try { history.replaceState(null, '', h); } catch (e) { /* ignore */ }
     }
     function loadHash() {
-        var m = /^#(raid|craft)(?:=(.*))?$/.exec(location.hash || '');
+        var m = /^#(raid|craft|inv)(?:=(.*))?$/.exec(location.hash || '');
         if (!m) return;
         hashLock = true;
         setTab(m[1]);
@@ -624,12 +715,214 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         hashLock = false;
     }
 
+    /* ---------------- Склад: что у меня есть -> что можно скрафтить ---------------- */
+    var INV_KEY = 'mf-clnx-inventory';
+    var inv = (function () { try { return JSON.parse(localStorage.getItem(INV_KEY) || '{}') || {}; } catch (e) { return {}; } })();
+    var QUICK_INV = ['-1581843485', '-1938052175', '-265876753', '-592016202', '69511070', '317398316', '-946369541',
+        '-858312878', '95950017', '73681876', '479143914', '1414245522', '-932201673', '-1018587433'];
+    var CAN_PRESETS = ['-742865266', '1248356124', '-1878475007', '1840822026', '-1321651331', '-1841918730', '-592016202', '-265876753'];
+    var ALIASES = {
+        'сера': '-1581843485', 'серы': '-1581843485', 'sulfur': '-1581843485', 'уголь': '-1938052175', 'угля': '-1938052175',
+        'порох': '-265876753', 'пороха': '-265876753', 'gp': '-265876753', 'взрывчатка': '-592016202', 'взрывчатки': '-592016202',
+        'фраги': '69511070', 'фрагменты': '69511070', 'металл': '69511070', 'мвк': '317398316', 'хкм': '317398316', 'hqm': '317398316',
+        'топливо': '-946369541', 'лгф': '-946369541', 'lgf': '-946369541', 'ткань': '-858312878', 'ткани': '-858312878',
+        'труба': '95950017', 'трубы': '95950017', 'труб': '95950017', 'шестерни': '479143914', 'шестерёнки': '479143914',
+        'верёвка': '1414245522', 'веревка': '1414245522', 'веревки': '1414245522', 'скрап': '-932201673', 'металлолом': '-932201673',
+        'жир': '-1018587433', 'дерево': '-151838493', 'камень': '-2099697608', 'c4': '1248356124', 'с4': '1248356124',
+        'ракета': '-742865266', 'ракеты': '-742865266'
+    };
+
+    function saveInv() { try { localStorage.setItem(INV_KEY, JSON.stringify(inv)); } catch (e) { /* ignore */ } }
+    function hasInv() { return Object.keys(inv).some(function (k) { return inv[k] > 0; }); }
+
+    function findItemId(word) {
+        word = word.toLowerCase().trim();
+        if (!word) return null;
+        if (ALIASES[word]) return ALIASES[word];
+        var ids = Object.keys(ITEMS), i, best = null;
+        for (i = 0; i < ids.length; i++) {
+            var id = ids[i], ru = (RU[id] || '').toLowerCase(), en = ITEMS[id][0].toLowerCase(), sn = (ITEMS[id][1] || '').toLowerCase();
+            if (ru === word || en === word || sn === word) return id;
+            if (!best && (ru.indexOf(word) === 0 || en.indexOf(word) === 0)) best = id;
+        }
+        return best;
+    }
+
+    function parseQty(s) {
+        var m = /^(\d+(?:[.,]\d+)?)\s*([kк])?$/i.exec(s.trim());
+        if (!m) return null;
+        var n = parseFloat(m[1].replace(',', '.'));
+        return Math.round(m[2] ? n * 1000 : n);
+    }
+
+    function parseInventoryText(text) {
+        var parts = text.split(/[,;\n]+/), ok = 0, unknown = [];
+        parts.forEach(function (p) {
+            p = p.trim(); if (!p) return;
+            var m = /^(.*?)[\s:=x×]+(\d[\d\s.,]*[kк]?)$/i.exec(p) || /^(\d[\d.,]*[kк]?)\s+(.+)$/i.exec(p);
+            var name, qty;
+            if (m && parseQty(m[2].replace(/\s/g, '')) !== null && isNaN(parseInt(m[1], 10))) { name = m[1]; qty = parseQty(m[2].replace(/\s/g, '')); }
+            else if (m && parseQty(m[1]) !== null) { name = m[2]; qty = parseQty(m[1]); }
+            else { unknown.push(p); return; }
+            var id = findItemId(name);
+            if (!id) { unknown.push(p); return; }
+            inv[id] = qty; ok++;
+        });
+        return { ok: ok, unknown: unknown };
+    }
+
+    /* Сколько штук можно скрафтить из склада (с учётом готовых деталей) */
+    function canMake(id, n) {
+        var roots = {}; roots[id] = n;
+        var ex = expand(roots, 'raw', inv);
+        return Object.keys(ex.raw).every(function (k) { return ex.raw[k] <= (inv[k] || 0); });
+    }
+    function maxCraftable(id) {
+        if (!canMake(id, 1)) return 0;
+        var lo = 1, hi = 2;
+        while (hi < 200000 && canMake(id, hi)) { lo = hi; hi *= 2; }
+        while (lo + 1 < hi) { var mid2 = Math.floor((lo + hi) / 2); if (canMake(id, mid2)) lo = mid2; else hi = mid2; }
+        return lo;
+    }
+    function shortfall(id, n) {
+        var roots = {}; roots[id] = n;
+        var ex = expand(roots, 'raw', inv), out = [];
+        Object.keys(ex.raw).forEach(function (k) { var lack = ex.raw[k] - (inv[k] || 0); if (lack > 0) out.push({ id: k, lack: lack, need: ex.raw[k] }); });
+        return out.sort(function (a, b) { return b.lack / b.need - a.lack / a.need; });
+    }
+
+    function invRow(id) {
+        var row = el('div', { class: 'inv-item' }, icon(id), el('div', { class: 'nm', text: itemName(id) }),
+            el('input', {
+                type: 'number', min: '0', placeholder: '0', value: inv[id] ? String(inv[id]) : '', inputmode: 'numeric',
+                onchange: function (e) {
+                    var v = Math.max(0, parseInt(e.target.value, 10) || 0);
+                    if (v) inv[id] = v; else delete inv[id];
+                    saveInv(); renderInvCan(); renderRaid();
+                }
+            }));
+        return row;
+    }
+
+    function renderInvGrid() {
+        var grid = $('#inv-grid'); clear(grid);
+        var ids = QUICK_INV.filter(function (id) { return ITEMS[id]; });
+        Object.keys(inv).forEach(function (id) { if (ids.indexOf(id) === -1 && ITEMS[id]) ids.push(id); });
+        ids.forEach(function (id) { grid.appendChild(invRow(id)); });
+    }
+
+    function renderInvSearch() {
+        var q = $('#inv-search').value.trim().toLowerCase(), box = $('#inv-results'); clear(box);
+        if (!q) return;
+        Object.keys(ITEMS).filter(function (id) {
+            return itemName(id).toLowerCase().indexOf(q) !== -1 || ITEMS[id][0].toLowerCase().indexOf(q) !== -1;
+        }).slice(0, 25).forEach(function (id) {
+            box.appendChild(el('div', { class: 'row' }, icon(id), el('div', { class: 'name', text: itemName(id) }),
+                el('button', {
+                    class: 'btn icon', text: '+', onclick: function () {
+                        if (!inv[id]) inv[id] = 1; saveInv(); renderInvGrid(); $('#inv-search').value = ''; clear(box);
+                    }
+                })));
+        });
+    }
+
+    function canRow(id) {
+        var max = maxCraftable(id), why = '';
+        var sf = shortfall(id, max + 1).slice(0, 2);
+        if (sf.length) why = (max ? 'Для следующей штуки не хватает: ' : 'Не хватает: ') +
+            sf.map(function (x) { return itemName(x.id) + ' ' + fmt(x.lack); }).join(', ');
+        return el('div', { class: 'can', onclick: function () { renderPlan(id, Math.max(1, max)); $('#inv-plan-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
+            icon(id),
+            el('div', { style: 'flex:1;min-width:0' }, el('div', { text: itemName(id), style: 'font-weight:700' }), el('div', { class: 'why', text: why })),
+            el('div', { class: 'cnt' + (max ? '' : ' zero'), text: max ? '×' + fmt(max) : '0' }));
+    }
+
+    function renderInvCan() {
+        var box = $('#inv-can'); clear(box);
+        if (!hasInv()) { box.appendChild(el('div', { class: 'empty', text: 'Впишите ресурсы слева — я покажу, что из них можно сделать.' })); renderInvFind(); return; }
+        CAN_PRESETS.filter(function (id) { return R[id] && ITEMS[id]; }).forEach(function (id) { box.appendChild(canRow(id)); });
+        renderInvFind();
+    }
+    function renderInvFind() {
+        var q = $('#inv-find').value.trim().toLowerCase(), box = $('#inv-find-results'); clear(box);
+        if (!q) return;
+        Object.keys(R).filter(function (id) {
+            return ITEMS[id] && (itemName(id).toLowerCase().indexOf(q) !== -1 || ITEMS[id][0].toLowerCase().indexOf(q) !== -1);
+        }).slice(0, 12).forEach(function (id) { box.appendChild(canRow(id)); });
+    }
+
+    function renderInv() { renderInvGrid(); renderInvCan(); }
+
+    /* Пошаговый план крафта */
+    function renderPlan(id, qty) {
+        var box = $('#inv-plan'); clear(box);
+        var roots = {}; roots[id] = qty;
+        var ex = expand(roots, 'raw', inv);
+
+        var head = el('div', { class: 'row', style: 'border:0' }, icon(id), el('div', { class: 'name', style: 'font-size:17px;font-weight:800', text: itemName(id) }),
+            el('span', { class: 'qty' },
+                el('button', { class: 'btn icon', text: '−', onclick: function () { renderPlan(id, Math.max(1, qty - 1)); } }),
+                el('input', { type: 'number', min: '1', value: String(qty), onchange: function (e) { renderPlan(id, Math.max(1, parseInt(e.target.value, 10) || 1)); } }),
+                el('button', { class: 'btn icon', text: '+', onclick: function () { renderPlan(id, qty + 1); } }),
+                el('button', { class: 'btn', text: 'Максимум', onclick: function () { renderPlan(id, Math.max(1, maxCraftable(id))); } })));
+        box.appendChild(head);
+
+        var lacks = Object.keys(ex.raw).map(function (k) { return { id: k, need: ex.raw[k], have: inv[k] || 0, lack: ex.raw[k] - (inv[k] || 0) }; })
+            .filter(function (x) { return x.lack > 0; });
+        box.appendChild(el('div', { class: 'verdict ' + (lacks.length ? 'short' : 'good'),
+            text: lacks.length ? '⚠️ Не хватает: ' + lacks.map(function (x) { return itemName(x.id) + ' ' + fmt(x.lack); }).join(', ')
+                : '✅ Ресурсов хватает — можно крафтить.' }));
+
+        box.appendChild(el('div', { class: 'kpis' },
+            el('div', { class: 'kpi' }, el('div', { class: 'l', text: 'Получите' }), el('div', { class: 'total', text: fmt(qty) + ' шт.' })),
+            el('div', { class: 'kpi' }, el('div', { class: 'l', text: 'Верстак' }), el('div', { class: 'total', text: ex.wbLevel ? 'ур. ' + ex.wbLevel : 'не нужен' })),
+            el('div', { class: 'kpi' }, el('div', { class: 'l', text: 'Время крафта' }), el('div', { class: 'total', text: fmtTime(ex.time) }))));
+
+        /* Шаги: сначала детали, потом итог */
+        box.appendChild(el('div', { class: 'muted small', style: 'margin:6px 0', text: 'Крафтите строго по порядку:' }));
+        var stepsText = [];
+        var steps = el('div');
+        ex.order.forEach(function (sid, idx) {
+            var rec = R[sid], n = ex.crafts[sid], y = rec.y || 1;
+            var mats = rec.i.map(function (ing) { return fmt(ing[1] * n) + ' ' + itemName(ing[0]); }).join(' + ');
+            var title = itemName(sid) + ' — ' + fmt(n) + (n === 1 ? ' крафт' : ' крафтов') + (y > 1 ? ' (по ' + y + ' шт. = ' + fmt(n * y) + ')' : '');
+            stepsText.push(itemName(sid).replace(/ \(.*\)/, '') + ' ×' + fmt(n * y));
+            steps.appendChild(el('div', { class: 'step' }, el('div', { class: 'n', text: String(idx + 1) }),
+                el('div', null, el('div', { style: 'font-weight:700', text: title }), el('div', { class: 'mat', text: 'Нужно: ' + mats }))));
+        });
+        box.appendChild(steps);
+
+        var usedIds = Object.keys(ex.used);
+        if (usedIds.length) {
+            box.appendChild(el('div', { class: 'muted small', style: 'margin-top:8px',
+                text: 'Берём готовое со склада: ' + usedIds.map(function (k) { return itemName(k) + ' ×' + fmt(ex.used[k]); }).join(', ') }));
+        }
+
+        /* Итог по ресурсам и остаток */
+        var tbl = el('table', null, el('tr', null, el('th', { text: 'Ресурс' }), el('th', { class: 'num', text: 'Нужно' }), el('th', { class: 'num', text: 'Есть' }), el('th', { class: 'num', text: 'Останется' })));
+        Object.keys(ex.raw).sort(function (a, b) { return ex.raw[b] - ex.raw[a]; }).forEach(function (k) {
+            var have = inv[k] || 0, left = have - ex.raw[k];
+            tbl.appendChild(el('tr', null,
+                el('td', null, el('span', { style: 'display:inline-flex;gap:8px;align-items:center' }, icon(k), itemName(k))),
+                el('td', { class: 'num', text: fmt(ex.raw[k]) }), el('td', { class: 'num', text: fmt(have) }),
+                el('td', { class: 'num ' + (left < 0 ? 'bad' : 'ok'), text: left < 0 ? '−' + fmt(-left) : fmt(left) })));
+        });
+        box.appendChild(el('div', { style: 'margin-top:12px' }, tbl));
+
+        var summary = 'Крафт ' + itemName(id).replace(/ \(.*\)/, '') + ' ×' + qty + ': ' + stepsText.join(' → ') +
+            (lacks.length ? ' | не хватает: ' + lacks.slice(0, 3).map(function (x) { return itemName(x.id) + ' ' + fmt(x.lack); }).join(', ') : ' | хватает');
+        box.appendChild(actions(summary));
+    }
+
     /* ---------------- Вкладки и запуск ---------------- */
     function setTab(name) {
         document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === name); });
         $('#tab-raid').classList.toggle('hidden', name !== 'raid');
         $('#tab-craft').classList.toggle('hidden', name !== 'craft');
+        $('#tab-inv').classList.toggle('hidden', name !== 'inv');
         saveHash();
+        if (name === 'inv' && DATA) renderInv();
+        if (name === 'raid' && DATA) renderRaid();
     }
 
     function buildFilters() {
@@ -685,14 +978,27 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
         ['#raid-side', '#raid-opt', '#raid-reserve'].forEach(function (s) { $(s).addEventListener('change', renderRaid); });
         $('#craft-mode').addEventListener('change', renderCraft);
 
+        $('#inv-search').addEventListener('input', renderInvSearch);
+        $('#inv-find').addEventListener('input', renderInvFind);
+        $('#inv-parse').addEventListener('click', function () {
+            var r = parseInventoryText($('#inv-text').value);
+            saveInv(); renderInv(); renderRaid();
+            toast(r.ok ? 'Распознано: ' + r.ok + (r.unknown.length ? '. Не понял: ' + r.unknown.slice(0, 3).join(', ') : '') : 'Не удалось распознать. Пример: сера 5000, порох 2000');
+        });
+        $('#inv-clear').addEventListener('click', function () {
+            if (!hasInv() || confirm('Очистить все ресурсы на складе?')) { inv = {}; saveInv(); $('#inv-text').value = ''; renderInv(); renderRaid(); }
+        });
+
         buildFilters(); buildTools(); buildQuick();
         loadHash();
         renderRaidSearch(); renderCraftSearch(); renderRaid(); renderCraft();
         window.__toolsReady = true;
     }
 
-    fetch('/tools/data.json').then(function (r) { return r.json(); }).then(init).catch(function (e) {
-        document.querySelector('main').appendChild(el('div', { class: 'empty', text: 'Не удалось загрузить данные калькуляторов: ' + e }));
+    window.MFGate.require(function () {
+        fetch('/tools/data.json').then(function (r) { return r.json(); }).then(init).catch(function (e) {
+            document.querySelector('main').appendChild(el('div', { class: 'empty', text: 'Не удалось загрузить данные калькуляторов: ' + e }));
+        });
     });
     window.__tools = { expand: function (r, m) { return expand(r, m); }, toolSulfur: function (id) { return toolSulfur(id); } };
 })();

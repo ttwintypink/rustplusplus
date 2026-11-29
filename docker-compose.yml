@@ -7,13 +7,18 @@ services:
             - ./instances:/app/instances
             - ./logs:/app/logs
             - ./maps:/app/maps
+            - ./data:/app/data
         ports:
             - "3010:3010"   # MF CLNX web panel + calculators (PANEL_PORT)
         environment:
             - RPP_DISCORD_CLIENT_ID=111....1111
             - RPP_DISCORD_TOKEN=token
             - PANEL_PORT=3010
-            - PANEL_TOKEN=change-me   # access token for the web panel (strongly recommended)
+            - PANEL_PASSWORD=MF-CLNX   # password to enter the website (default: MF-CLNX)
+            # Persistent storage that survives redeploys on hosts with an ephemeral disk
+            # (Railway, Render, Heroku...). Any PostgreSQL works. Leave unset to use files/volumes only.
+            # - DATABASE_URL=postgres://user:password@host:5432/dbname
+            # - DATABASE_SSL=true      # for hosted DBs that require TLS
         container_name: rpp
         image: ghcr.io/ttwintypink/rustplusplus
         restart: unless-stopped

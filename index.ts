@@ -38,14 +38,24 @@ const client = new DiscordBot({
     disableEveryone: false
 });
 
-client.build();
+/* MF CLNX: сначала восстанавливаем состояние из БД (если задан DATABASE_URL),
+   и только потом входим в Discord - иначе после деплоя бот стартовал бы "с нуля". */
+(async () => {
+    try {
+        await require('./src/persistence/Persistence').init((msg: string) => console.log(msg));
+    } catch (error) {
+        console.log(`MF CLNX persistence failed to init: ${error}`);
+    }
 
-/* MF CLNX Panel Bridge - синхронизация Веб-панель + Discord + Rust+ */
-try {
-    require('./src/panel/PanelBridge').start(client);
-} catch (error) {
-    console.log(`MF CLNX Panel Bridge failed to start: ${error}`);
-}
+    client.build();
+
+    /* MF CLNX Panel Bridge - синхронизация Веб-панель + Discord + Rust+ */
+    try {
+        require('./src/panel/PanelBridge').start(client);
+    } catch (error) {
+        console.log(`MF CLNX Panel Bridge failed to start: ${error}`);
+    }
+})();
 
 function createMissingDirectories() {
     if (!Fs.existsSync(Path.join(__dirname, 'logs'))) {
@@ -62,6 +72,10 @@ function createMissingDirectories() {
 
     if (!Fs.existsSync(Path.join(__dirname, 'maps'))) {
         Fs.mkdirSync(Path.join(__dirname, 'maps'));
+    }
+
+    if (!Fs.existsSync(Path.join(__dirname, 'data'))) {
+        Fs.mkdirSync(Path.join(__dirname, 'data'));
     }
 }
 
