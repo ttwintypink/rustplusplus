@@ -78,9 +78,17 @@ module.exports = {
                 client.rustplusReconnectTimers[guildId] = null;
             }
 
+            /* MF CLNX: экспоненциальная задержка с джиттером (15 с, 30 с, 1 мин ... максимум 5 мин),
+               сбрасывается после успешного подключения (connected.js). */
+            client.rustplusReconnectAttempts = client.rustplusReconnectAttempts || {};
+            const attempt = client.rustplusReconnectAttempts[guildId] = (client.rustplusReconnectAttempts[guildId] || 0) + 1;
+            const baseDelay = parseInt(Config.general.reconnectIntervalMs, 10) || 15000;
+            const delay = Math.min(baseDelay * Math.pow(2, Math.min(attempt - 1, 5)), 5 * 60 * 1000);
+            const jitter = Math.floor(delay * 0.2 * Math.random());
+
             client.rustplusReconnectTimers[guildId] = setTimeout(
                 client.createRustplusInstance.bind(client),
-                Config.general.reconnectIntervalMs,
+                delay + jitter,
                 guildId,
                 rustplus.server,
                 rustplus.port,

@@ -84,6 +84,8 @@ module.exports = {
             await DiscordMessages.sendInformationMapMessage(guildId);
         }
 
+        if (client.rustplusReconnectAttempts) delete client.rustplusReconnectAttempts[guildId];
+
         if (client.rustplusReconnecting[guildId]) {
             client.rustplusReconnecting[guildId] = false;
 
