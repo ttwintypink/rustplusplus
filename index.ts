@@ -39,20 +39,32 @@ const client = new DiscordBot({
 });
 
 /* MF CLNX: сначала восстанавливаем состояние из БД (если задан DATABASE_URL),
-   и только потом входим в Discord - иначе после деплоя бот стартовал бы "с нуля". */
+   и только потом входим в Discord и подключаемся к Rust+ - иначе после деплоя бот стартовал бы "с нуля". */
 (async () => {
     try {
         await require('./src/persistence/Persistence').init((msg: string) => console.log(msg));
-    } catch (error) {
+    }
+    catch (error) {
         console.log(`MF CLNX persistence failed to init: ${error}`);
     }
 
+    /* Graceful shutdown: отключаемся от Rust+ и Discord до финальной записи состояния */
+    require('./src/util/shutdown.js').register('rust+ and discord disconnect', async () => {
+        for (const guildId of Object.keys(client.rustplusInstances || {})) {
+            try { client.rustplusInstances[guildId].disconnect(); }
+            catch (e) { /* уже отключён */ }
+        }
+        try { await client.destroy(); }
+        catch (e) { /* уже закрыт */ }
+    }, 50);
+
     client.build();
 
-    /* MF CLNX Panel Bridge - синхронизация Веб-панель + Discord + Rust+ */
+    /* MF CLNX Panel Bridge - веб-панель, синхронизированная с Discord и Rust+ */
     try {
-        require('./src/panel/PanelBridge').start(client);
-    } catch (error) {
+        await require('./src/panel/PanelBridge').start(client);
+    }
+    catch (error) {
         console.log(`MF CLNX Panel Bridge failed to start: ${error}`);
     }
 })();

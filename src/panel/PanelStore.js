@@ -41,6 +41,7 @@ function saveNow() {
         const tmp = `${FILE}.tmp`;
         Fs.writeFileSync(tmp, JSON.stringify(data));
         Fs.renameSync(tmp, FILE);
+        require('../persistence/Persistence.js').touch();
     }
     catch (e) {
         console.log(`[panel-store] cannot write ${FILE}: ${e}`);

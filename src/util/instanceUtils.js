@@ -22,6 +22,7 @@ const Fs = require('fs');
 const Path = require('path');
 
 const Client = require('../../index.ts');
+const Persistence = require('../persistence/Persistence.js');
 
 module.exports = {
     getSmartDevice: function (guildId, entityId) {
@@ -49,7 +50,8 @@ module.exports = {
 
     writeInstanceFile: function (guildId, instance) {
         const path = Path.join(__dirname, '..', '..', 'instances', `${guildId}.json`);
-        Fs.writeFileSync(path, JSON.stringify(instance, null, 2));
+        Persistence.writeFileAtomic(path, JSON.stringify(instance, null, 2));
+        Persistence.touch();
     },
 
     readCredentialsFile: function (guildId) {
@@ -59,6 +61,7 @@ module.exports = {
 
     writeCredentialsFile: function (guildId, credentials) {
         const path = Path.join(__dirname, '..', '..', 'credentials', `${guildId}.json`);
-        Fs.writeFileSync(path, JSON.stringify(credentials, null, 2));
+        Persistence.writeFileAtomic(path, JSON.stringify(credentials, null, 2));
+        Persistence.touch();
     },
 }
