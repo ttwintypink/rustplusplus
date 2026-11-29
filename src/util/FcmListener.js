@@ -486,6 +486,9 @@ async function alarmAlarm(client, guild, title, message, body) {
         client.setInstance(guild.id, instance);
         await DiscordMessages.sendSmartAlarmTriggerMessage(guild.id, serverId, entityId);
         client.log(client.intlGet(null, 'infoCap'), `${title}: ${message}`);
+        require('../bus/EventBus.js').publish('alarm:fcm', {
+            guildId: guild.id, serverId: serverId, title: title, message: message, raid: false
+        });
     }
 }
 
@@ -497,6 +500,10 @@ async function alarmRaidAlarm(client, guild, title, message, body) {
     const rustplus = client.rustplusInstances[guild.id];
 
     if (!instance.serverList.hasOwnProperty(serverId)) return;
+
+    require('../bus/EventBus.js').publish('alarm:fcm', {
+        guildId: guild.id, serverId: serverId, title: title, message: message, raid: true
+    });
 
     const files = [];
     if (body.img === '') {

@@ -55,7 +55,7 @@ module.exports = {
         /* Stop all custom timers */
         for (const [id, timer] of Object.entries(rustplus.timers)) timer.timer.stop();
 
-        require('../panel/PanelBridge.js').requestSync(guildId);
+        require('../bus/EventBus.js').publish('state:changed', { guildId: guildId, reason: 'disconnected' });
 
         if (rustplus.isDeleted) return;
 
@@ -71,7 +71,7 @@ module.exports = {
             rustplus.log(client.intlGet(null, 'reconnectingCap'), client.intlGet(null, 'reconnectingToServer'));
 
             delete client.rustplusInstances[guildId];
-            require('../panel/PanelBridge.js').requestSync(guildId);
+            require('../bus/EventBus.js').publish('state:changed', { guildId: guildId, reason: 'disconnected' });
 
             if (client.rustplusReconnectTimers[guildId]) {
                 clearTimeout(client.rustplusReconnectTimers[guildId]);

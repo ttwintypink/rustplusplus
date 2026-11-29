@@ -22,7 +22,7 @@ const CommandHandler = require('../handlers/inGameCommandHandler.js');
 const Constants = require('../util/constants.js');
 const DiscordMessages = require('../discordTools/discordMessages.js');
 const InGameChatHandler = require('../handlers/inGameChatHandler.js');
-const PanelBridge = require('../panel/PanelBridge.js');
+const EventBus = require('../bus/EventBus.js');
 const SmartSwitchGroupHandler = require('../handlers/smartSwitchGroupHandler.js');
 const TeamChatHandler = require("../handlers/teamChatHandler.js");
 const TeamHandler = require('../handlers/teamHandler.js');
@@ -67,7 +67,7 @@ async function messageBroadcastTeamChanged(rustplus, client, message) {
     const changed = rustplus.team.isLeaderSteamIdChanged(message.broadcast.teamChanged.teamInfo);
     rustplus.team.updateTeam(message.broadcast.teamChanged.teamInfo);
     if (changed) rustplus.updateLeaderRustPlusLiteInstance();
-    PanelBridge.requestSync(rustplus.guildId);
+    EventBus.publish('state:changed', { guildId: rustplus.guildId, reason: 'rustplus' });
 }
 
 async function messageBroadcastTeamMessage(rustplus, client, message) {
@@ -130,7 +130,7 @@ async function messageBroadcastEntityChanged(rustplus, client, message) {
 
     /* Состояние в instance обновляется синхронно в начале обработчиков,
        поэтому панель получает патч сразу, а второй раз - после завершения (Discord, запросы к серверу) */
-    PanelBridge.requestSync(rustplus.guildId);
+    EventBus.publish('state:changed', { guildId: rustplus.guildId, reason: 'rustplus' });
 
     if (instance.serverList[rustplus.serverId].switches.hasOwnProperty(entityId)) {
         await messageBroadcastEntityChangedSmartSwitch(rustplus, client, message);
@@ -142,7 +142,7 @@ async function messageBroadcastEntityChanged(rustplus, client, message) {
         await messageBroadcastEntityChangedStorageMonitor(rustplus, client, message);
     }
 
-    PanelBridge.requestSync(rustplus.guildId);
+    EventBus.publish('state:changed', { guildId: rustplus.guildId, reason: 'rustplus' });
 }
 
 async function messageBroadcastCameraRays(rustplus, client, message) {
@@ -170,6 +170,11 @@ async function messageBroadcastEntityChangedSmartSwitch(rustplus, client, messag
     const active = message.broadcast.entityChanged.payload.value;
     server.switches[entityId].active = active;
     client.setInstance(rustplus.guildId, instance);
+
+    EventBus.publish('switch:changed', {
+        guildId: rustplus.guildId, serverId: serverId, entityId: `${entityId}`, active: active,
+        name: server.switches[entityId].name, source: 'game', actor: ''
+    });
 
     DiscordMessages.sendSmartSwitchMessage(rustplus.guildId, serverId, entityId);
     SmartSwitchGroupHandler.updateSwitchGroupIfContainSwitch(

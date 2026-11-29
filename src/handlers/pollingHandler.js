@@ -51,7 +51,7 @@ module.exports = {
 
         await module.exports.handlers(rustplus, client, info, mapMarkers, teamInfo, time);
         rustplus.isFirstPoll = false;
-        require('../panel/PanelBridge.js').requestSync(rustplus.guildId);
+        require('../bus/EventBus.js').publish('state:changed', { guildId: rustplus.guildId, reason: 'poll' });
     },
 
     handlers: async function (rustplus, client, info, mapMarkers, teamInfo, time) {

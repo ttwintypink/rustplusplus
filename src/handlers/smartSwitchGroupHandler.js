@@ -102,6 +102,7 @@ module.exports = {
         if (actionSwitches.length !== 0) {
             await DiscordMessages.sendSmartSwitchGroupMessage(guildId, serverId, groupId);
         }
+        require('../bus/EventBus.js').publish('state:changed', { guildId: guildId, reason: 'switch-group' });
     },
 
     smartSwitchGroupCommandHandler: async function (rustplus, client, command) {

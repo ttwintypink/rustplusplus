@@ -661,53 +661,21 @@ module.exports = async (client, interaction) => {
             return;
         }
 
-        clearTimeout(rustplus.currentSwitchTimeouts[ids.entityId]);
-        delete rustplus.currentSwitchTimeouts[ids.entityId];
-
         const active = (interaction.customId.startsWith('SmartSwitchOn')) ? true : false;
-        const prevActive = server.switches[ids.entityId].active;
-        server.switches[ids.entityId].active = active;
-        client.setInstance(guildId, instance);
-
-        rustplus.interactionSwitches.push(ids.entityId);
-
-        const response = await rustplus.turnSmartSwitchAsync(ids.entityId, active);
-        if (!(await rustplus.isResponseValid(response))) {
-            if (server.switches[ids.entityId].reachable) {
-                await DiscordMessages.sendSmartSwitchNotFoundMessage(guildId, ids.serverId, ids.entityId);
-            }
-            server.switches[ids.entityId].reachable = false;
-            server.switches[ids.entityId].active = prevActive;
-            client.setInstance(guildId, instance);
-
-            rustplus.interactionSwitches = rustplus.interactionSwitches.filter(e => e !== ids.entityId);
-        }
-        else {
-            server.switches[ids.entityId].reachable = true;
-            client.setInstance(guildId, instance);
-        }
-        require('../panel/PanelBridge.js').requestSync(guildId);
-
-        if (instance.generalSettings.smartSwitchNotifyInGameWhenChangedFromDiscord) {
-            const user = interaction.user.username;
-            const name = server.switches[ids.entityId].name;
-            const status = active ? client.intlGet(guildId, 'onCap') : client.intlGet(guildId, 'offCap');
-            const str = client.intlGet(guildId, 'userTurnedOnOffSmartSwitchFromDiscord', {
-                user: user,
-                name: name,
-                status: status
-            });
-
-            await rustplus.sendInGameMessage(str);
-        }
 
         client.log(client.intlGet(null, 'infoCap'), client.intlGet(null, 'buttonValueChange', {
             id: `${verifyId}`,
             value: `${active}`
         }));
 
-        DiscordMessages.sendSmartSwitchMessage(guildId, ids.serverId, ids.entityId, interaction);
-        SmartSwitchGroupHandler.updateSwitchGroupIfContainSwitch(client, guildId, ids.serverId, ids.entityId);
+        /* Та же логика, что и у веб-панели (src/handlers/smartSwitchActions.js) */
+        const result = await require('./smartSwitchActions.js').setSwitch(
+            guildId, ids.serverId, ids.entityId, active, {
+                source: 'discord', user: interaction.user.username, interaction: interaction
+            });
+        if (!result.ok && (result.error === 'not_connected' || result.error === 'not_found')) {
+            interaction.deferUpdate().catch(() => { });
+        }
     }
     else if (interaction.customId.startsWith('SmartSwitchEdit')) {
         const ids = JSON.parse(interaction.customId.replace('SmartSwitchEdit', ''));
@@ -980,6 +948,11 @@ module.exports = async (client, interaction) => {
 
                 await SmartSwitchGroupHandler.TurnOnOffGroup(
                     client, rustplus, guildId, ids.serverId, ids.groupId, active);
+                require('../bus/EventBus.js').publish('switch:changed', {
+                    guildId: guildId, serverId: ids.serverId, groupId: ids.groupId, active: active,
+                    name: server.switchGroups[ids.groupId].name, source: 'discord',
+                    actor: interaction.user.username
+                });
             }
         }
     }
