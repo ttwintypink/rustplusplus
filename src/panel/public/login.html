@@ -9,37 +9,105 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/app.css">
 <style>
-    body { display: grid; place-items: center; padding: 24px 16px; }
+    body { display: grid; place-items: center; padding: 24px 16px; overflow-x: hidden; }
     body::before {
-        content: ""; position: fixed; inset: 0; pointer-events: none;
-        background: radial-gradient(60% 50% at 50% 0%, rgba(205, 90, 40, .16), transparent 70%),
-                    radial-gradient(40% 40% at 50% 100%, rgba(205, 90, 40, .06), transparent 70%);
+        background: radial-gradient(60% 50% at 50% 0%, rgba(205, 90, 40, .2), transparent 70%),
+                    radial-gradient(40% 40% at 50% 100%, rgba(205, 90, 40, .08), transparent 70%);
+    }
+    /* индустриальная сетка, медленно плывёт */
+    .grid-bg {
+        position: fixed; inset: -80px; pointer-events: none; z-index: -1; opacity: .5;
+        background-image: linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+                          linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+        background-size: 40px 40px;
+        -webkit-mask-image: radial-gradient(60% 55% at 50% 45%, #000, transparent 75%);
+        mask-image: radial-gradient(60% 55% at 50% 45%, #000, transparent 75%);
+        animation: pan 30s linear infinite;
+    }
+    @keyframes pan { to { transform: translate(40px, 40px); } }
+    /* искры */
+    .embers { position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; }
+    .embers i {
+        position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 50%;
+        background: #f08a4b; box-shadow: 0 0 6px 1px rgba(240, 138, 75, .8); opacity: 0;
+        animation: ember linear infinite;
+    }
+    @keyframes ember {
+        0% { transform: translate(0, 0); opacity: 0; }
+        10% { opacity: .9; }
+        100% { transform: translate(var(--dx, 30px), -105vh); opacity: 0; }
     }
     .gate { position: relative; width: 100%; max-width: 400px; text-align: center; }
-    .gate-logo { width: 148px; height: 148px; object-fit: contain; margin: 0 auto 10px; display: block; border-radius: 28px; filter: drop-shadow(0 8px 24px rgba(0, 0, 0, .5)); }
-    .gate h1 { font-size: 15px; letter-spacing: .32em; color: var(--muted); font-weight: 700; margin-bottom: 26px; }
-    .gate-card { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: 14px; padding: 26px 22px 22px; box-shadow: var(--shadow); text-align: left; }
+    .logo-wrap { position: relative; width: 168px; height: 168px; margin: 0 auto 6px; animation: drop .8s cubic-bezier(.2, .9, .25, 1.15) both; }
+    .logo-wrap::before {
+        content: ""; position: absolute; inset: 6px; border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(228, 119, 61, .5), transparent 72%);
+        animation: glow 3.2s ease-in-out infinite;
+    }
+    .logo-ring { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 24s linear infinite; }
+    .logo-ring.r2 { animation-duration: 16s; animation-direction: reverse; inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); }
+    .gate-logo { position: absolute; inset: 22px; width: 124px; height: 124px; filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .6)); animation: float 5s ease-in-out infinite; transition: filter .4s; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @keyframes drop { from { opacity: 0; transform: translateY(-18px) scale(.85); } to { opacity: 1; transform: none; } }
+    .gate h1 { font-size: 15px; letter-spacing: .38em; padding-left: .38em; color: var(--text-2); font-weight: 800; margin-bottom: 4px; animation: rise .6s .15s both; }
+    .gate .tag { font-size: 12px; letter-spacing: .2em; color: var(--muted); text-transform: uppercase; margin-bottom: 24px; animation: rise .6s .22s both; }
+    .gate-card {
+        position: relative; background: linear-gradient(180deg, rgba(35, 38, 42, .92), rgba(28, 30, 33, .92));
+        border: 1px solid var(--line); border-radius: 14px; padding: 26px 22px 22px; box-shadow: var(--shadow);
+        text-align: left; animation: rise .65s .28s cubic-bezier(.2, .8, .2, 1) both; overflow: hidden;
+    }
+    .gate-card::before {
+        content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+        background: linear-gradient(90deg, transparent, var(--accent-2), transparent); background-size: 200% 100%;
+        animation: sweep 4s linear infinite;
+    }
     .gate-card label { display: block; font-size: 16px; font-weight: 650; margin-bottom: 14px; text-align: center; }
     .pw { position: relative; }
-    .pw .input { font-size: 17px; padding: 12px 46px 12px 14px; min-height: 48px; letter-spacing: .04em; }
-    .pw button { position: absolute; right: 6px; top: 6px; width: 36px; height: 36px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+    .pw .input { font-size: 17px; padding: 12px 46px 12px 14px; min-height: 48px; letter-spacing: .04em; transition: border-color .2s, box-shadow .2s; }
+    .pw .input:focus { box-shadow: 0 0 0 3px rgba(205, 90, 40, .18); }
+    .pw button { position: absolute; right: 6px; top: 6px; width: 36px; height: 36px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; transition: color .2s, background .2s; }
     .pw button:hover { color: var(--text); background: var(--panel-3); }
     .pw button svg { width: 18px; height: 18px; }
     .gate-card .btn { width: 100%; margin-top: 14px; min-height: 46px; font-size: 15px; }
     .msg { min-height: 22px; margin-top: 12px; font-size: 14px; text-align: center; color: var(--danger); }
     .msg.info { color: var(--muted); }
+    .msg.ok { color: var(--ok); }
     .shake { animation: shake .42s cubic-bezier(.36, .07, .19, .97); }
-    .shake .input { border-color: var(--danger); }
+    .shake .input { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(212, 72, 59, .18); }
     @keyframes shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(3px); } 30%, 50%, 70% { transform: translateX(-6px); } 40%, 60% { transform: translateX(6px); } }
-    .foot { margin-top: 18px; font-size: 12.5px; color: #6c675f; }
+    /* доступ разрешён */
+    .granted .btn.primary { background: linear-gradient(180deg, #8cbc5f, var(--ok)); border-color: var(--ok); box-shadow: 0 6px 22px rgba(121, 168, 79, .4); }
+    .granted .input { border-color: var(--ok); }
+    body.granted .gate-logo { filter: drop-shadow(0 0 24px rgba(121, 168, 79, .6)); }
+    body.leaving .gate { animation: leave .45s ease forwards; }
+    @keyframes leave { to { opacity: 0; transform: scale(1.04); filter: blur(2px); } }
+    .foot { margin-top: 18px; font-size: 12.5px; color: #6c675f; animation: fadeIn .8s .5s both; }
     .spin { width: 16px; height: 16px; border: 2px solid rgba(255, 255, 255, .35); border-top-color: #fff; border-radius: 50%; animation: rot .7s linear infinite; }
     @keyframes rot { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .embers, .grid-bg { display: none; } }
 </style>
 </head>
 <body>
+<div class="grid-bg" aria-hidden="true"></div>
+<div class="embers" aria-hidden="true">
+    <i style="left:8%;animation-duration:9s;animation-delay:0s;--dx:40px"></i>
+    <i style="left:19%;animation-duration:12s;animation-delay:3s;--dx:-30px"></i>
+    <i style="left:31%;animation-duration:10s;animation-delay:6s;--dx:25px"></i>
+    <i style="left:46%;animation-duration:13s;animation-delay:1.5s;--dx:-45px"></i>
+    <i style="left:58%;animation-duration:9.5s;animation-delay:4.5s;--dx:35px"></i>
+    <i style="left:70%;animation-duration:11s;animation-delay:7s;--dx:-20px"></i>
+    <i style="left:82%;animation-duration:12.5s;animation-delay:2s;--dx:30px"></i>
+    <i style="left:93%;animation-duration:10.5s;animation-delay:5.5s;--dx:-35px"></i>
+</div>
 <main class="gate">
-    <img class="gate-logo" src="/assets/logo.png" alt="MF CLNX" width="148" height="148">
+    <div class="logo-wrap">
+        <svg class="logo-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="none" stroke="#cd5a28" stroke-opacity=".55" stroke-width=".8" stroke-dasharray="2 5"/></svg>
+        <svg class="logo-ring r2" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="none" stroke="#e4773d" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="30 12 4 12"/></svg>
+        <img class="gate-logo" src="/assets/logo.svg" alt="MF CLNX" width="124" height="124">
+    </div>
     <h1>MF CLNX</h1>
+    <p class="tag">Rust+ панель клана</p>
     <form class="gate-card" id="form" autocomplete="on" novalidate>
         <label for="password">Введите пароль для доступа в сайт</label>
         <div class="pw">

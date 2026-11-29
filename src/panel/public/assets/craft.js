@@ -1,7 +1,7 @@
 /* MF CLNX - калькулятор крафта: «Хочу сделать» и «Что у меня есть» */
 (function () {
     'use strict';
-    const { svg, esc, itemIcon, toast, copyText, store, stepper, fetchJson } = window.MF;
+    const { svg, esc, itemIcon, toast, copyText, store, stepper } = window.MF;
     const { fmt, fmtTime, parseQty } = window.RustCalc;
 
     let data = null;
@@ -91,7 +91,7 @@
 
     function resCell(key, value, lack) {
         return `<div class="res${lack ? ' lack' : ''}">${itemIcon(key)}<div style="min-width:0">` +
-            `<div class="v">${lack ? '−' : ''}${fmt(value)}</div><div class="n">${esc(calc.name(key))}</div></div></div>`;
+            `<div class="v">${lack ? '−' : ''}<span data-num="${value}" data-key="craft.${lack ? 'lack' : 'res'}.${key}">${fmt(value)}</span></div><div class="n">${esc(calc.name(key))}</div></div></div>`;
     }
 
     const WB = ['без верстака', 'верстак 1', 'верстак 2', 'верстак 3'];
@@ -163,6 +163,7 @@
         }
         const res = calc.resolve(requests, { expand });
         resBox.innerHTML = sortRes(Object.keys(res.leaves)).map(k => resCell(k, res.leaves[k])).join('');
+        window.MF.animateNumbers(resBox);
         document.getElementById('want-meta').textContent = res.workbench ? `нужен ${WB[res.workbench]}` : 'без верстака';
         document.getElementById('want-time').textContent = `≈ ${fmtTime(res.totalTime)}`;
         stepsBox.innerHTML = stepsHtml(res);
@@ -218,6 +219,7 @@
             const lack = Object.keys(res.missing);
             lackBox.innerHTML = lack.length ? '<h3 style="margin-bottom:8px;color:#f08a7f">Не хватает</h3><div class="res-grid">' +
                 sortRes(lack).map(k => resCell(k, res.missing[k], true)).join('') + '</div>' : '';
+            window.MF.animateNumbers(lackBox);
         }
 
         /* связка с рейдом */
@@ -395,19 +397,12 @@
     }
 
     /* ---------- старт ---------- */
-    (async () => {
-        try {
-            data = await fetchJson('/data/rust-data.json');
-        }
-        catch (e) {
-            if (`${e.message}` === 'unauthorized') return;
-            document.getElementById('load-state').innerHTML = `${svg('alert')}<b>Не удалось загрузить данные</b>Обновите страницу.`;
-            return;
-        }
+    window.MF.loadGameData((loaded) => {
+        data = loaded;
         calc = window.RustCalc.create(data);
         loadState();
-        document.getElementById('load-state').classList.add('hidden');
         bind();
         renderMode();
-    })();
-}());
+        document.getElementById('load-state').classList.add('hidden');
+    }, 'craft');
+})();

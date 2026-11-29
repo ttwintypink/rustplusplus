@@ -365,7 +365,12 @@ for (const [key, en, ru, group, tier] of TARGETS) {
     out.targets.push({ key, en, ru, group, tier: tier || null, cost });
 }
 
-Fs.mkdirSync(Path.dirname(OUT), { recursive: true });
-Fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
-console.log(`rust-data.json: ${Object.keys(out.items).length} items, ${out.catalog.length} in catalog, ` +
-    `${out.explosives.length} explosives, ${out.targets.length} targets -> ${Path.relative(ROOT, OUT)}`);
+/* require() из панели - запасной путь, если файла данных нет в сборке: отдаём объект без записи на диск */
+module.exports = out;
+
+if (require.main === module) {
+    Fs.mkdirSync(Path.dirname(OUT), { recursive: true });
+    Fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
+    console.log(`rust-data.json: ${Object.keys(out.items).length} items, ${out.catalog.length} in catalog, ` +
+        `${out.explosives.length} explosives, ${out.targets.length} targets -> ${Path.relative(ROOT, OUT)}`);
+}

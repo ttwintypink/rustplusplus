@@ -84,8 +84,13 @@
             });
             const body = await res.json().catch(() => ({}));
             if (res.ok && body.ok) {
-                setMessage('Добро пожаловать!', true);
-                location.replace(nextUrl());
+                setMessage('Доступ разрешён', true);
+                const msg = document.getElementById('msg');
+                if (msg) { msg.classList.remove('info'); msg.classList.add('ok'); }
+                document.body.classList.add('granted');
+                form.classList.add('granted');
+                setTimeout(() => document.body.classList.add('leaving'), 350);
+                setTimeout(() => location.replace(nextUrl()), 750);
                 return;
             }
             busy(false);

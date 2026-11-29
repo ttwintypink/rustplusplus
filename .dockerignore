@@ -1,9 +1,9 @@
-docs/
+/docs/
 node_modules/
-instances/
-credentials/
-data/
-logs/
-maps/
+/instances/
+/credentials/
+/data/
+/logs/
+/maps/
 .git/
 .env

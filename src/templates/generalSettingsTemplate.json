@@ -1,5 +1,6 @@
 {
-    "language": "en",
+    "language": "ru",
+    "mfRuDefaultApplied": true,
     "voiceGender": "male",
     "prefix": "!",
     "muteInGameBotMessages": false,

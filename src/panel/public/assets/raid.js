@@ -1,7 +1,7 @@
 /* MF CLNX - калькулятор рейда */
 (function () {
     'use strict';
-    const { svg, esc, itemIcon, TARGET_ICON, toast, copyText, store, stepper, fetchJson } = window.MF;
+    const { svg, esc, itemIcon, TARGET_ICON, toast, copyText, store, stepper } = window.MF;
     const { fmt, fmtTime, plural } = window.RustCalc;
 
     let data = null;
@@ -111,7 +111,7 @@
     }
 
     function resCell(key, value) {
-        return `<div class="res">${itemIcon(key)}<div><div class="v">${fmt(value)}</div><div class="n">${esc(calc.shortName(key))}</div></div></div>`;
+        return `<div class="res">${itemIcon(key)}<div><div class="v" data-num="${value}" data-key="raid.res.${key}">${fmt(value)}</div><div class="n">${esc(calc.shortName(key))}</div></div></div>`;
     }
 
     function renderResults() {
@@ -165,7 +165,7 @@
         const saved = single ? single.sulfur - mix.sulfur : 0;
         best.innerHTML =
             '<div class="best-mix">' + keys.map(k =>
-                `<div class="mix-item">${itemIcon(k, 'lg')}<div><b>${fmt(mix.mix[k])}</b><br><span>${esc(label(k))}</span></div></div>`).join('') +
+                `<div class="mix-item">${itemIcon(k, 'lg')}<div><b data-num="${mix.mix[k]}" data-key="raid.mix.${k}">${fmt(mix.mix[k])}</b><br><span>${esc(label(k))}</span></div></div>`).join('') +
             '</div>' +
             '<div class="res-grid">' +
             resCell('sulfur', mix.sulfur) + resCell('gunpowder', mix.gunpowder) + resCell('charcoal', mix.charcoal) +
@@ -182,6 +182,7 @@
                     `<div class="list-item"><div class="grow"><div class="title">${p.count}× ${esc(calc.targetsByKey[p.key].ru)}</div>` +
                     `<div class="sub">на одну: ${Object.keys(p.mix).map(k => `${p.mix[k]} ${esc(calc.shortName(k))}`).join(' + ')}</div></div></div>`
                 ).join('') + '</div></details>' : '');
+        window.MF.animateNumbers(best);
     }
 
     /* ---------- Discord ---------- */
@@ -281,30 +282,22 @@
     }
 
     /* ---------- старт ---------- */
-    (async () => {
-        try {
-            data = await fetchJson('/data/rust-data.json');
-        }
-        catch (e) {
-            if (`${e.message}` === 'unauthorized') return;
-            document.getElementById('load-state').innerHTML =
-                `${svg('alert')}<b>Не удалось загрузить данные</b>Обновите страницу.`;
-            return;
-        }
+    window.MF.loadGameData((loaded) => {
+        data = loaded;
         calc = window.RustCalc.create(data);
         const params = new URLSearchParams(location.search);
         deserialize(params.has('t') ? params.get('t') : store.get('raid', 'door.armored:1'));
         if (picked.size > 0) {
             const first = calc.targetsByKey[picked.keys().next().value];
-            group = first.group;
+            if (first) group = first.group;
         }
-        document.getElementById('load-state').classList.add('hidden');
-        document.getElementById('app').classList.remove('hidden');
         bind();
         renderGroups();
         renderTargets();
         renderSelected();
         renderResults();
         saveState();
-    })();
+        document.getElementById('load-state').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+    }, 'raid');
 }());

@@ -123,7 +123,7 @@
         host.className = 'topbar';
         host.innerHTML =
             '<div class="topbar-inner">' +
-            '<a class="brand" href="/"><img src="/assets/logo.png" alt="" width="34" height="34">' +
+            '<a class="brand" href="/"><span class="brand-mark"><img src="/assets/logo.svg" alt="" width="36" height="36"></span>' +
             '<span>MF CLNX<small>Rust+ панель клана</small></span></a>' +
             '<nav class="nav" aria-label="Разделы">' +
             NAV.map(([href, label, icon]) =>
@@ -221,7 +221,89 @@
         return res.json();
     }
 
-    window.MF = { svg, itemIcon, TARGET_ICON, esc, renderHeader, setConn, toast, copyText, store, stepper, fetchJson };
+    /* Игровые данные калькуляторов: 3 попытки с паузой, понятная ошибка и кнопка «Повторить».
+       init(data) запускается один раз; если он упал (например, из-за старого состояния в
+       localStorage), сбрасываем сохранённое состояние страницы и пробуем ещё раз. */
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    async function loadGameData(init, stateKey) {
+        const box = document.getElementById('load-state');
+        let data = null;
+        let lastError = null;
+        for (let attempt = 0; attempt < 3 && !data; attempt++) {
+            if (attempt) await sleep(600 * attempt);
+            try { data = await fetchJson('/api/rust-data'); }
+            catch (e) {
+                if (`${e.message}` === 'unauthorized') return;
+                lastError = e;
+            }
+        }
+        if (data && (!Array.isArray(data.targets) || !data.items)) {
+            data = null;
+            lastError = new Error('неверный формат данных');
+        }
+        const fail = (title, detail) => {
+            box.classList.remove('hidden');
+            box.innerHTML = `${svg('alert')}<b>${esc(title)}</b>${esc(detail)}` +
+                '<button class="btn sm" type="button" data-retry style="margin-top:14px">Повторить</button>';
+            box.querySelector('[data-retry]').addEventListener('click', () => location.reload());
+        };
+        if (!data) {
+            console.warn('[MF] rust-data:', lastError);
+            fail('Не удалось загрузить игровые данные', `Сервер не ответил (${lastError ? lastError.message : 'ошибка'}).`);
+            return;
+        }
+        try {
+            init(data);
+            try { sessionStorage.removeItem('mf:reset'); } catch (_) { /* приватный режим */ }
+        }
+        catch (e) {
+            console.warn('[MF] init failed:', e);
+            let retried = false;
+            try { retried = sessionStorage.getItem('mf:reset') === '1'; } catch (_) { retried = true; }
+            if (stateKey && !retried) {
+                /* один раз: сбросить сохранённое состояние и ссылку, перезагрузить страницу */
+                try { localStorage.removeItem(`mf:${stateKey}`); sessionStorage.setItem('mf:reset', '1'); }
+                catch (_) { /* приватный режим */ }
+                location.replace(location.pathname);
+                return;
+            }
+            fail('Ошибка калькулятора', 'Сохранённые настройки сброшены. Обновите страницу или сообщите администратору.');
+        }
+    }
+
+    /* «Прокрутка» чисел: элементы с data-num и data-key плавно доезжают от прошлого значения */
+    const lastNums = new Map();
+    const runningNums = new Map();
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function animateNumbers(root) {
+        const format = (window.RustCalc && window.RustCalc.fmt) || (n => String(n));
+        for (const el of (root || document).querySelectorAll('[data-num][data-key]')) {
+            const key = el.getAttribute('data-key');
+            const to = Number(el.getAttribute('data-num'));
+            if (!Number.isFinite(to)) continue;
+            const from = lastNums.has(key) ? lastNums.get(key) : 0;
+            lastNums.set(key, to);
+            if (runningNums.has(key)) cancelAnimationFrame(runningNums.get(key));
+            if (reduceMotion || from === to) { el.textContent = format(to); continue; }
+            if (from !== 0) {
+                el.classList.remove('num-bump');
+                void el.offsetWidth;
+                el.classList.add('num-bump');
+            }
+            const t0 = performance.now();
+            const dur = 420;
+            const tick = (now) => {
+                const k = Math.min(1, (now - t0) / dur);
+                const e = 1 - Math.pow(1 - k, 3);
+                el.textContent = format(Math.round(from + (to - from) * e));
+                if (k < 1) runningNums.set(key, requestAnimationFrame(tick));
+                else runningNums.delete(key);
+            };
+            runningNums.set(key, requestAnimationFrame(tick));
+        }
+    }
+
+    window.MF = { animateNumbers, svg, itemIcon, TARGET_ICON, esc, renderHeader, setConn, toast, copyText, store, stepper, fetchJson, loadGameData };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderHeader);
     else renderHeader();

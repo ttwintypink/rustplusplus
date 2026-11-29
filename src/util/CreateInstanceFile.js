@@ -94,6 +94,13 @@ module.exports = (client, guild) => {
                 }
             }
 
+            /* MF CLNX: основной язык бота - русский. Однократно переводим старый дефолт en -> ru;
+               если после этого язык сменят обратно в настройках, выбор сохранится. */
+            if (!instance.generalSettings.mfRuDefaultApplied) {
+                if (instance.generalSettings.language === 'en') instance.generalSettings.language = 'ru';
+                instance.generalSettings.mfRuDefaultApplied = true;
+            }
+
             /* Migrate the old rustplusplus default to the MF CLNX clan tag. */
             if (instance.generalSettings.trademark === 'rustplusplus') {
                 instance.generalSettings.trademark = Branding.tag;

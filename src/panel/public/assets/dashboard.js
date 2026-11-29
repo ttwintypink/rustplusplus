@@ -109,7 +109,8 @@
             ` <span class="mono muted small">${esc(s.ip)}</span>`;
 
         const w = state.world.find(x => String(x.serverId) === String(s.id));
-        const players = s.players === null ? '—' : `${s.players}<small>/${s.maxPlayers}</small>`;
+        const players = s.players === null ? '—' :
+            `<span data-num="${s.players}" data-key="srv.${esc(s.id)}.players">${s.players}</span><small>/${s.maxPlayers}</small>`;
         const queue = s.queued ? `<span class="hint">+${s.queued} в очереди</span>` : '';
         const time = w && w.time ? `${gameTime(w.time.value)}<small> ${w.time.isDay ? 'день' : 'ночь'}</small>` : '—';
         const map = s.mapSize ? `${s.mapSize}<small>${s.seed ? ` · ${s.seed}` : ''}</small>` : '—';
@@ -118,6 +119,7 @@
             `<div class="stat"><span class="label">Вайп</span><span class="value">${s.wipeTs ? wipeAge(s.wipeTs) : '—'}</span></div>` +
             `<div class="stat"><span class="label">Время в игре</span><span class="value">${time}</span></div>` +
             `<div class="stat"><span class="label">Карта</span><span class="value">${map}</span></div>`;
+        if (window.MF.animateNumbers) window.MF.animateNumbers(stats);
 
         const e = w && w.events;
         if (!e) {

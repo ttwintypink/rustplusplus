@@ -21,9 +21,11 @@
       что и Discord-кнопки (src/handlers/smartSwitchActions.js), и обновляют Discord.
 */
 
+const Crypto = require('crypto');
 const Fs = require('fs');
 const Http = require('http');
 const Path = require('path');
+const Zlib = require('zlib');
 
 const Branding = require('../util/branding.js');
 const EventBus = require('../bus/EventBus.js');
@@ -630,7 +632,7 @@ const SECURITY_HEADERS = {
 
 /* Публичные пути (без входа) */
 const PUBLIC_FILES = new Set([
-    '/assets/login.js', '/assets/app.css', '/assets/favicon.svg', '/robots.txt'
+    '/assets/login.js', '/assets/app.css', '/assets/favicon.svg', '/assets/logo.svg', '/robots.txt'
 ]);
 
 /* Красивые адреса страниц */
@@ -678,6 +680,57 @@ function sendFile(req, res, filePath, extraHeaders, status) {
     res.writeHead(status || 200, { ...SECURITY_HEADERS, ...headers, 'Content-Length': stat.size });
     if (req.method === 'HEAD') return res.end();
     Fs.createReadStream(filePath).pipe(res);
+}
+
+/* Игровые данные калькуляторов: читаем файл один раз и держим в памяти (+ gzip).
+   Если файла нет в сборке (хостинг мог отбросить каталог data/) или он битый -
+   собираем те же данные из таблиц RustLabs в src/staticFiles. */
+let rustDataCache = null;
+function getRustData() {
+    if (rustDataCache) return rustDataCache;
+    let json = null;
+    let source = 'file';
+    try {
+        json = Fs.readFileSync(RUST_DATA_FILE, 'utf8');
+        const parsed = JSON.parse(json);
+        if (!parsed || !Array.isArray(parsed.targets) || !parsed.items) throw new Error('bad structure');
+    }
+    catch (e) {
+        source = 'generated';
+        console.warn(`[MF CLNX] rust-data.json недоступен (${e.message}) - собираю из таблиц RustLabs.`);
+        json = JSON.stringify(require('../../scripts/buildToolsData.js'));
+    }
+    const body = Buffer.from(json, 'utf8');
+    const hash = Crypto.createHash('sha1').update(body).digest('hex').slice(0, 16);
+    rustDataCache = { body, gzip: Zlib.gzipSync(body), etag: `"rd-${hash}"`, source };
+    return rustDataCache;
+}
+
+function sendRustData(req, res, extraHeaders) {
+    let data;
+    try { data = getRustData(); }
+    catch (e) {
+        console.error('[MF CLNX] Не удалось подготовить данные калькуляторов:', e);
+        return sendJson(res, 500, { ok: false, error: 'rust_data_unavailable' });
+    }
+    const headers = {
+        ...SECURITY_HEADERS,
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-cache',
+        'ETag': data.etag,
+        'Vary': 'Accept-Encoding',
+        ...(extraHeaders || {})
+    };
+    if (req.headers['if-none-match'] === data.etag) {
+        res.writeHead(304, headers);
+        return res.end();
+    }
+    const gzip = /\bgzip\b/.test(String(req.headers['accept-encoding'] || ''));
+    const body = gzip ? data.gzip : data.body;
+    if (gzip) headers['Content-Encoding'] = 'gzip';
+    headers['Content-Length'] = body.length;
+    res.writeHead(200, headers);
+    res.end(req.method === 'HEAD' ? undefined : body);
 }
 
 function readJsonBody(req, callback) {
@@ -823,7 +876,7 @@ function handleRequest(req, res) {
     if (urlPath === '/api/status') {
         return buildHealth().then(h => sendJson(res, 200, h, extra)).catch(() => sendJson(res, 500, { ok: false }));
     }
-    if (urlPath === '/data/rust-data.json') return sendFile(req, res, RUST_DATA_FILE, extra);
+    if (urlPath === '/api/rust-data' || urlPath === '/data/rust-data.json') return sendRustData(req, res, extra);
 
     if (urlPath === '/tools' || urlPath === '/tools/' || urlPath === '/calc') {
         return send(res, 301, { Location: '/raid' }, '');
@@ -926,6 +979,14 @@ module.exports = {
 
         httpServer.listen(port, host, () => {
             client.log(client.intlGet(null, 'infoCap'), `Panel listening on ${host}:${port}`);
+            try {
+                const rd = getRustData();
+                client.log(client.intlGet(null, 'infoCap'),
+                    `Calculator data ready (${rd.source}, ${Math.round(rd.body.length / 1024)} KB)`);
+            }
+            catch (e) {
+                client.log(client.intlGet(null, 'errorCap'), `Calculator data unavailable: ${e.message}`, 'error');
+            }
         });
 
         Shutdown.register('panel http close', () => new Promise((resolve) => {
