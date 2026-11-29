@@ -20,6 +20,8 @@
 
 const Discord = require('discord.js');
 
+const Branding = require('../util/branding.js');
+
 const DiscordMessages = require('../discordTools/discordMessages.js');
 const DiscordSelectMenus = require('../discordTools/discordSelectMenus.js');
 const DiscordTools = require('../discordTools/discordTools.js');
@@ -84,8 +86,7 @@ module.exports = async (client, interaction) => {
 
         if (rustplus) {
             rustplus.generalSettings.trademark = interaction.values[0];
-            rustplus.trademarkString = (instance.generalSettings.trademark === 'NOT SHOWING') ?
-                '' : `${instance.generalSettings.trademark} | `;
+            rustplus.trademarkString = Branding.getInGamePrefix(instance.generalSettings.trademark);
         }
 
         client.log(client.intlGet(null, 'infoCap'), client.intlGet(null, 'selectMenuValueChange', {

@@ -5,3 +5,5 @@ credentials/
 data/
 logs/
 maps/
+.git/
+.env

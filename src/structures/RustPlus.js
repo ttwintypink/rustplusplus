@@ -265,7 +265,7 @@ class RustPlus extends RustPlusLib {
     }
 
     updateBotMessages(message) {
-        if (this.messagesSentByBot === Constants.BOT_MESSAGE_HISTORY_LIMIT) {
+        while (this.messagesSentByBot.length >= Constants.BOT_MESSAGE_HISTORY_LIMIT) {
             this.messagesSentByBot.pop();
         }
         this.messagesSentByBot.unshift(message);
@@ -307,7 +307,11 @@ class RustPlus extends RustPlusLib {
 
         this.updateEvents(event, text);
 
-        if (!firstPoll) require('../panel/PanelBridge.js').onGameEvent(this, text, event);
+        if (!firstPoll) {
+            require('../bus/EventBus.js').publish('game:event', {
+                guildId: this.guildId, serverId: this.serverId, kind: event, text: text
+            });
+        }
 
         if (!firstPoll && setting.discord) {
             await DiscordMessages.sendDiscordEventMessage(this.guildId, this.serverId, text, img, embed_color);
