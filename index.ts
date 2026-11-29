@@ -40,6 +40,13 @@ const client = new DiscordBot({
 
 client.build();
 
+/* MF CLNX Panel Bridge - синхронизация Веб-панель + Discord + Rust+ */
+try {
+    require('./src/panel/PanelBridge').start(client);
+} catch (error) {
+    console.log(`MF CLNX Panel Bridge failed to start: ${error}`);
+}
+
 function createMissingDirectories() {
     if (!Fs.existsSync(Path.join(__dirname, 'logs'))) {
         Fs.mkdirSync(Path.join(__dirname, 'logs'));

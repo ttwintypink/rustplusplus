@@ -1,24 +1,22 @@
-<p align="center">
-<img src="./rustplusplus.png" width="500"></a>
-</p>
+# MF CLNX — Rust+ Discord Bot
+
+Custom build of [rustplusplus](https://github.com/alexemanuelol/rustplusplus) for the **MF** clan.
+
+* **Clan:** MF
+* **Bot:** MF CLNX
+* **Developer / owner:** [x3aswa](https://github.com/x3aswa)
+* **In-game tag:** `[MF CLNX]`
+* **Repository:** [ttwintypink/rustplusplus](https://github.com/ttwintypink/rustplusplus)
+
+The bot does not change its own Discord name, username, avatar or server nickname — these are configured manually in the Discord Developer Portal and server settings.
+
+---
 
 <p align="center">
-<a href="https://discord.gg/vcrKbKVAbc"><img src="https://img.shields.io/badge/Discord-Alexemanuel-%237289DA?style=flat&logo=discord" alt="discord"/></a>
-<a href="https://www.reddit.com/user/Alexemanuelol"><img src="https://img.shields.io/badge/Reddit-Alexemanuelol-FF4500?style=flat&logo=reddit" alt="reddit"/></a>
-<a href="https://ko-fi.com/alexemanuelol"><img src="https://img.shields.io/badge/Donate%20a%20Coffee-alexemanuelol-yellow?style=flat&logo=buy-me-a-coffee" alt="donate on ko-fi"/></a>
-
-<p align="center">
-<a href="https://crowdin.com/project/rustplusplus"><img src="https://badges.crowdin.net/rustplusplus/localized.svg" alt="donate on ko-fi"/></a>
+<img src="./mf_clnx_logo.png" width="500">
 </p>
 
-<p align="center">
-    <a href="https://discord.gg/vcrKbKVAbc">
-        <img src="./join_discord.png" width="250">
-    </a>
-</p>
-
-<h1 align="center"><em><b>rustplusplus</b> ~ Rust+ Discord Bot</em></h1>
-</p>
+<h1 align="center"><em><b>MF CLNX</b> ~ Rust+ Discord Bot for the MF clan</em></h1>
 
 A NodeJS Discord Bot that uses the [rustplus.js](https://github.com/liamcottle/rustplus.js) library to utilize the power of the [Rust+ Companion App](https://rust.facepunch.com/companion) with additional Quality-of-Life features.
 
@@ -42,7 +40,7 @@ A NodeJS Discord Bot that uses the [rustplus.js](https://github.com/liamcottle/r
 
 ## **Documentation**
 
-> Documentation can be found [here](https://github.com/alexemanuelol/rustplusplus/blob/master/docs/documentation.md). The documentation explains the features as well as `how to setup the bot`, so make sure to take a look at it 😉
+> Documentation can be found [here](https://github.com/ttwintypink/rustplusplus/blob/master/docs/documentation.md). The documentation explains the features as well as `how to setup the bot`, so make sure to take a look at it 😉
 
 ## **Credentials**
 
@@ -54,6 +52,33 @@ A NodeJS Discord Bot that uses the [rustplus.js](https://github.com/liamcottle/r
 > To run the bot, simply open the terminal of your choice and run the following from repository root:
 
     $ npm start run
+
+
+## **MF CLNX Web Panel**
+
+The bot ships with a built-in **web panel** — no extra hosting needed. While the bot is running, open:
+
+    $ http://<bot-ip>:3010
+
+What you get (live sync **Web Panel + Discord + Rust+**):
+
+* Real-time server status: players, queue, map size and seed, connection state.
+* Live event feed: Cargo Ship, Patrol Helicopter, Chinook 47, explosions, smart alarm triggers.
+* Team list: online / offline / alive, team leader.
+* Smart devices: toggle switches right from the panel, storage monitor expiry.
+* Chat: send messages to the in-game team chat from the browser (the `[MF CLNX]` tag is added automatically, same as Discord).
+
+### Panel environment variables
+
+| Variable | Default | Description |
+|---|---|---|
+| `PANEL_PORT` | `3010` | Port the panel listens on |
+| `PANEL_HOST` | `0.0.0.0` | Bind address |
+| `PANEL_TOKEN` | *(empty)* | Access token. **Strongly recommended** when the panel is reachable from the internet. If set, the panel will ask for the token on first open |
+
+Example:
+
+    $ PANEL_TOKEN=my-secret PANEL_PORT=3010 npm start
 
 
 ## **How to update the repository**

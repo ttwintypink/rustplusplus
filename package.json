@@ -1,7 +1,7 @@
 {
-    "name": "rustplusplus",
+    "name": "mf-clnx-rustplusplus",
     "version": "1.22.0",
-    "description": "A NodeJS Discord Bot that uses the rustplus.js library to utilize the power of the Rust+ Companion App with additional Quality-of-Life features.",
+    "description": "MF CLNX - custom Rust+ Discord bot for the MF clan, developed by x3aswa.",
     "main": "index.ts",
     "scripts": {
         "start": "ts-node --transpile-only .",
@@ -10,14 +10,14 @@
     },
     "repository": {
         "type": "git",
-        "url": "https://github.com/alexemanuelol/rustplusplus.git"
+        "url": "https://github.com/ttwintypink/rustplusplus.git"
     },
-    "author": "Alexemanuelol",
+    "author": "x3aswa",
     "license": "SEE LICENSE IN LICENSE",
     "bugs": {
-        "url": "https://github.com/alexemanuelol/rustplusplus/issues"
+        "url": "https://github.com/ttwintypink/rustplusplus/issues"
     },
-    "homepage": "https://github.com/alexemanuelol/rustplusplus#readme",
+    "homepage": "https://github.com/ttwintypink/rustplusplus#readme",
     "dependencies": {
         "@discordjs/rest": "^2.5.1",
         "@discordjs/voice": "^0.18.0",
@@ -33,6 +33,7 @@
         "jimp": "^0.22.7",
         "libsodium-wrappers": "^0.7.11",
         "lodash": "^4.17.21",
+        "socket.io": "^4.8.4",
         "translate": "^1.4.1",
         "ts-node": "^10.9.2",
         "typescript": "^5.8.3",
