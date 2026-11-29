@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MF CLNX — Калькуляторы Rust</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<style>
+:root {
+    --bg: #0b0a08; --card: #141210; --muted: #201e1b; --muted-fg: #8d8883;
+    --fg: #f4f1ee; --primary: #f37738; --primary-fg: #1a0e06; --accent: #2a221d;
+    --border: #ffffff14; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171;
+}
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+}
+a { color: var(--primary); text-decoration: none; }
+header {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; background: #0b0a08ee; backdrop-filter: blur(8px); z-index: 5;
+}
+header .brand { font-weight: 800; letter-spacing: .02em; }
+header .brand b { color: var(--primary); }
+.tabs { display: flex; gap: 6px; margin-left: auto; }
+.tab {
+    border: 1px solid var(--border); background: var(--card); color: var(--fg);
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; font: inherit; font-weight: 600;
+}
+.tab.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+main { max-width: 1100px; margin: 0 auto; padding: 18px; }
+.grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; align-items: start; }
+@media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+.card h2 { margin: 0 0 10px; font-size: 15px; letter-spacing: .02em; }
+.muted { color: var(--muted-fg); }
+.small { font-size: 12.5px; }
+input[type=search], input[type=text], input[type=number], select {
+    width: 100%; background: var(--muted); color: var(--fg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; font: inherit; outline: none;
+}
+input:focus, select:focus { border-color: var(--primary); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.chip {
+    border: 1px solid var(--border); background: var(--muted); color: var(--fg);
+    padding: 5px 10px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 13px;
+}
+.chip.on { background: var(--accent); border-color: var(--primary); color: var(--primary); }
+.list { max-height: 340px; overflow: auto; margin-top: 8px; border-radius: 10px; }
+.row {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+}
+.row:last-child { border-bottom: 0; }
+.row .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .sub { color: var(--muted-fg); font-size: 12px; }
+.ico {
+    width: 34px; height: 34px; border-radius: 8px; background: var(--muted);
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    overflow: hidden; font-size: 12px; color: var(--muted-fg);
+}
+.ico img { width: 100%; height: 100%; object-fit: contain; }
+button.btn {
+    border: 1px solid var(--border); background: var(--muted); color: var(--fg);
+    border-radius: 10px; padding: 8px 12px; cursor: pointer; font: inherit; font-weight: 600;
+}
+button.btn.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+button.btn:disabled { opacity: .45; cursor: not-allowed; }
+button.icon { width: 30px; height: 30px; padding: 0; border-radius: 8px; }
+.qty { display: inline-flex; align-items: center; gap: 4px; }
+.qty input { width: 56px; text-align: center; padding: 6px; }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+.opts label { display: block; font-size: 12px; color: var(--muted-fg); margin-bottom: 4px; }
+table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+th { color: var(--muted-fg); font-size: 12px; font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: var(--accent); color: var(--primary);
+}
+.total { font-size: 22px; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 6px 0 12px; }
+.kpi { background: var(--muted); border-radius: 12px; padding: 10px 12px; }
+.kpi .l { font-size: 12px; color: var(--muted-fg); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.empty { padding: 26px 10px; text-align: center; color: var(--muted-fg); }
+.alts { margin: 4px 0 0 44px; font-size: 12.5px; color: var(--muted-fg); }
+.toast {
+    position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+    background: var(--card); border: 1px solid var(--primary); color: var(--fg);
+    padding: 10px 16px; border-radius: 12px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20;
+}
+.toast.show { opacity: 1; }
+.hidden { display: none !important; }
+.author { display: flex; align-items: center; gap: 8px; }
+.author input { width: 140px; padding: 7px 10px; }
+</style>
+</head>
+<body>
+<header>
+    <a href="/" class="brand">MF <b>CLNX</b> <span class="muted">/ Калькуляторы</span></a>
+    <div class="tabs">
+        <button class="tab active" data-tab="raid">💥 Рейд</button>
+        <button class="tab" data-tab="craft">🛠 Крафт</button>
+    </div>
+    <div class="author small muted" title="Подпись при отправке в чат команды">
+        <span>Ник:</span><input type="text" id="author" maxlength="32" placeholder="Игрок">
+    </div>
+</header>
+
+<main>
+<!-- ================= РЕЙД ================= -->
+<section id="tab-raid">
+    <div class="grid">
+        <div class="card">
+            <h2>1. Что ломаем</h2>
+            <input type="search" id="raid-search" placeholder="Поиск: Stone Wall, дверь, турель, ТС…" autocomplete="off">
+            <div class="chips" id="raid-filters"></div>
+            <div class="chips" id="raid-quick"></div>
+            <div class="list" id="raid-results"></div>
+        </div>
+        <div class="card">
+            <h2>2. Цели и расчёт</h2>
+            <div id="raid-cart"></div>
+            <div class="opts">
+                <div><label>Сторона удара</label>
+                    <select id="raid-side">
+                        <option value="h">Hard (прочная) — надёжный расчёт</option>
+                        <option value="s">Soft (слабая)</option>
+                    </select></div>
+                <div><label>Оптимизировать</label>
+                    <select id="raid-opt">
+                        <option value="sulfur">по сере (дешевле)</option>
+                        <option value="time">по времени (быстрее)</option>
+                    </select></div>
+                <div><label>Запас на промахи</label>
+                    <select id="raid-reserve">
+                        <option value="0">Без запаса</option>
+                        <option value="10">+10%</option>
+                        <option value="25">+25%</option>
+                        <option value="50">+50%</option>
+                    </select></div>
+            </div>
+            <div class="muted small" style="margin-top:10px">Чем рейдим (можно отключить то, чего нет в наличии):</div>
+            <div class="chips" id="raid-tools"></div>
+            <div id="raid-out"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= КРАФТ ================= -->
+<section id="tab-craft" class="hidden">
+    <div class="grid">
+        <div class="card">
+            <h2>1. Что крафтим</h2>
+            <input type="search" id="craft-search" placeholder="Поиск предмета: Assault Rifle, верстак, ракета…" autocomplete="off">
+            <div class="chips" id="craft-quick"></div>
+            <div class="list" id="craft-results"></div>
+        </div>
+        <div class="card">
+            <h2>2. Список и ресурсы</h2>
+            <div id="craft-cart"></div>
+            <div class="opts">
+                <div><label>Режим</label>
+                    <select id="craft-mode">
+                        <option value="raw">До сырья (всё раскладываем)</option>
+                        <option value="one">Один уровень (компоненты)</option>
+                    </select></div>
+            </div>
+            <div id="craft-out"></div>
+        </div>
+    </div>
+</section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+    'use strict';
+
+    /* ---------------- Справочники ---------------- */
+    var RU = {
+        '-1581843485': 'Сера', '-265876753': 'Порох', '-1938052175': 'Уголь',
+        '69511070': 'Металлические фрагменты', '317398316': 'МВК (металл высокого качества)',
+        '-858312878': 'Ткань', '-946369541': 'Низкосортное топливо', '-592016202': 'Взрывчатка',
+        '95950017': 'Металлическая труба', '73681876': 'Техно-мусор', '1414245522': 'Верёвка',
+        '479143914': 'Шестерёнки', '-932201673': 'Металлолом', '-151838493': 'Дерево',
+        '-2099697608': 'Камень', '-1018587433': 'Животный жир',
+        '1248356124': 'C4 (Timed Explosive Charge)', '-742865266': 'Ракета (Rocket)',
+        '-1878475007': 'Сумка с зарядом (Satchel)', '1840822026': 'Бобовая граната (Beancan)',
+        '-1321651331': 'Взрывные патроны 5.56', '-1841918730': 'Скоростная ракета (HV)',
+        '143803535': 'Граната F1', '349762871': 'Граната 40мм HE', '-1843426638': 'Ракета MLRS',
+        '1524187186': 'Верстак ур.1', '-41896755': 'Верстак ур.2', '-1607980696': 'Верстак ур.3'
+    };
+    var WB_LEVEL = { '1524187186': 1, '-41896755': 2, '-1607980696': 3 };
+    var SULFUR = '-1581843485';
+    var TOOL_ORDER = ['1248356124', '-742865266', '-1878475007', '1840822026',
+        '-1321651331', '-1841918730', '143803535', '349762871', '-1843426638'];
+
+    var TIERS = [['Twig', 'Солома'], ['Wooden', 'Дерево'], ['Stone', 'Камень'], ['Metal', 'Металл'], ['Armored', 'МВК']];
+    var PARTS = [['Doorway', 'проём двери'], ['Window', 'оконный проём'], ['Wall', 'стена'], ['Foundation', 'фундамент'],
+        ['Floor', 'перекрытие'], ['Roof', 'крыша'], ['Stairs', 'лестница'], ['Half Wall', 'полустена'],
+        ['Low Wall', 'низкая стена'], ['Steps', 'ступени'], ['Ramp', 'рампа']];
+    var QUICK_RAID = ['Sheet Metal Door', 'Wooden Door', 'Garage Door', 'Armored Door', 'Sheet Metal Double Door',
+        'Stone Wall', 'Metal Wall', 'Armored Wall', 'Tool Cupboard', 'Auto Turret'];
+    var QUICK_CRAFT = ['Rocket', 'Timed Explosive Charge', 'Satchel Charge', 'Explosives', 'Assault Rifle',
+        'Workbench Level 3', 'Beancan Grenade', 'High Velocity Rocket'];
+
+    var DATA = null, R = {}, ITEMS = {}, TARGETS = [], byTargetId = {}, nameToItem = {};
+    var raid = { cart: {}, tools: {}, filter: 'all' };
+    var craft = { cart: {} };
+    var chatSocket = null;
+
+    /* ---------------- Утилиты ---------------- */
+    function $(s) { return document.querySelector(s); }
+    function el(tag, props) {
+        var e = document.createElement(tag);
+        if (props) for (var k in props) {
+            if (k === 'text') e.textContent = props[k];
+            else if (k === 'class') e.className = props[k];
+            else if (k.indexOf('on') === 0) e.addEventListener(k.slice(2), props[k]);
+            else e.setAttribute(k, props[k]);
+        }
+        for (var i = 2; i < arguments.length; i++) {
+            var c = arguments[i];
+            if (c === null || c === undefined) continue;
+            e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+        }
+        return e;
+    }
+    function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+    function fmt(n) { return Math.round(n).toLocaleString('ru-RU'); }
+    function fmtTime(sec) {
+        sec = Math.round(sec);
+        if (sec < 60) return sec + ' сек';
+        var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+        return (h ? h + ' ч ' : '') + (m ? m + ' мин ' : '') + (!h && s ? s + ' сек' : '');
+    }
+    function toast(msg) {
+        var t = $('#toast'); t.textContent = msg; t.classList.add('show');
+        clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('show'); }, 2200);
+    }
+    function itemName(id) { return RU[id] || (ITEMS[id] ? ITEMS[id][0] : id); }
+    function icon(id) {
+        var box = el('span', { class: 'ico' });
+        var it = ITEMS[id];
+        if (it && it[1]) {
+            var img = el('img', { src: 'https://rustlabs.com/img/items180/' + it[1] + '.png', alt: '', loading: 'lazy' });
+            img.addEventListener('error', function () { box.textContent = (itemName(id) || '?').charAt(0); });
+            box.appendChild(img);
+        }
+        else box.textContent = '•';
+        return box;
+    }
+    function targetIcon(t) {
+        var id = t.kind === 'item' ? t.id.slice(5) : null;
+        var box = id ? icon(id) : el('span', { class: 'ico', text: t.kind === 'block' ? '🧱' : '⚙' });
+        return box;
+    }
+
+    /* Русские подписи для строительных блоков: «Stone Wall» -> «Stone Wall · камень, стена» */
+    function targetLabel(t) {
+        if (t.kind !== 'block') return t.name;
+        var tier = '', part = '';
+        TIERS.forEach(function (x) { if (t.name.indexOf(x[0]) === 0) tier = x[1]; });
+        PARTS.forEach(function (x) { if (!part && t.name.indexOf(x[0]) !== -1) part = x[1]; });
+        var tri = t.name.indexOf('Triangle') !== -1 ? ', треугольн.' : '';
+        return t.name + (tier ? ' · ' + tier + (part ? ', ' + part : '') + tri : '');
+    }
+
+    /* ---------------- Крафт: раскладка рецептов ---------------- */
+    function expand(roots, mode) {
+        /* roots: { id: qty }. mode: 'raw' - до сырья, 'one' - только первый уровень.
+           Возвращает { raw: {id: qty}, crafts: {id: число крафтов}, wbLevel, time }.
+           Спрос копится по предметам и раскрывается в топологическом порядке
+           (родители раньше детей), чтобы округлять число крафтов один раз на предмет. */
+        var demand = {}, crafts = {}, raw = {}, time = 0, wb = 0, order = [], seen = {};
+        Object.keys(roots).forEach(function (id) { demand[id] = (demand[id] || 0) + roots[id]; });
+
+        function walk(id, depth) {
+            if (seen[id] || !R[id]) return;
+            seen[id] = true;
+            if (!(mode === 'one' && depth > 0)) R[id].i.forEach(function (ing) { walk(ing[0], depth + 1); });
+            order.push(id);                 /* потомки раньше родителей */
+        }
+        Object.keys(roots).forEach(function (id) { walk(id, 0); });
+        order.reverse();                    /* родители раньше потомков */
+
+        order.forEach(function (id) {
+            var need = demand[id] || 0;
+            if (!need) return;
+            var rec = R[id], isRoot = Object.prototype.hasOwnProperty.call(roots, id);
+            if (mode === 'one' && !isRoot) { raw[id] = (raw[id] || 0) + need; return; }
+            var n = Math.ceil(need / (rec.y || 1));
+            crafts[id] = (crafts[id] || 0) + n;
+            time += (rec.t || 0) * n;
+            if (rec.w) wb = Math.max(wb, WB_LEVEL[rec.w] || 0);
+            rec.i.forEach(function (ing) { demand[ing[0]] = (demand[ing[0]] || 0) + ing[1] * n; });
+        });
+
+        /* Всё, у чего нет рецепта, - сырьё */
+        Object.keys(demand).forEach(function (id) {
+            if (!R[id]) raw[id] = (raw[id] || 0) + demand[id];
+        });
+        return { raw: raw, crafts: crafts, wbLevel: wb, time: time };
+    }
+
+    var sulfurCache = {};
+    function toolSulfur(id) {
+        if (sulfurCache[id] !== undefined) return sulfurCache[id];
+        var v = null;
+        if (R[id]) { var r = {}; r[id] = 1; v = expand(r, 'raw').raw[SULFUR] || 0; }
+        sulfurCache[id] = v;
+        return v;
+    }
+
+    /* ---------------- Рейд ---------------- */
+    function pickMethod(t) {
+        var side = $('#raid-side').value, opt = $('#raid-opt').value;
+        var all = t.m.filter(function (m) { return raid.tools[m.t]; });
+        var sided = all.filter(function (m) { return m.s === 'b' || m.s === side; });
+        var list = sided.length ? sided : all;
+        if (!list.length) return { best: null, list: [] };
+        list = list.slice().sort(function (a, b) {
+            if (opt === 'time') {
+                var ta = a.time === null ? 1e12 : a.time, tb = b.time === null ? 1e12 : b.time;
+                if (ta !== tb) return ta - tb;
+            }
+            var sa = toolSulfur(a.t), sb = toolSulfur(b.t);
+            sa = sa === null ? 1e12 : sa * a.q; sb = sb === null ? 1e12 : sb * b.q;
+            if (sa !== sb) return sa - sb;
+            return a.q - b.q;
+        });
+        return { best: list[0], list: list };
+    }
+
+    function renderRaidSearch() {
+        var q = $('#raid-search').value.trim().toLowerCase();
+        var box = $('#raid-results'); clear(box);
+        var f = raid.filter;
+        var res = TARGETS.filter(function (t) {
+            if (f !== 'all') {
+                if (f === 'item' && t.kind !== 'item') return false;
+                if (f === 'door' && !/door|hatch|gate/i.test(t.name)) return false;
+                if (/^tier:/.test(f) && t.name.indexOf(f.slice(5)) !== 0) return false;
+            }
+            if (!q) return true;
+            return targetLabel(t).toLowerCase().indexOf(q) !== -1;
+        }).slice(0, 60);
+        if (!res.length) { box.appendChild(el('div', { class: 'empty', text: 'Ничего не найдено' })); return; }
+        res.forEach(function (t) {
+            box.appendChild(el('div', { class: 'row' }, targetIcon(t),
+                el('div', { class: 'name', text: targetLabel(t) }),
+                el('button', { class: 'btn icon', title: 'Добавить', text: '+', onclick: function () { addRaid(t.id, 1); } })));
+        });
+    }
+
+    function addRaid(id, n) {
+        raid.cart[id] = Math.max(0, (raid.cart[id] || 0) + n);
+        if (!raid.cart[id]) delete raid.cart[id];
+        renderRaid();
+    }
+
+    function renderRaid() {
+        var cart = $('#raid-cart'); clear(cart);
+        var ids = Object.keys(raid.cart);
+        if (!ids.length) {
+            cart.appendChild(el('div', { class: 'empty', text: 'Добавьте цели слева: двери, стены, турели…' }));
+            clear($('#raid-out'));
+            saveHash(); return;
+        }
+
+        var totals = {}, totalTime = 0, timeKnown = true, rows = [];
+        var reserve = 1 + parseInt($('#raid-reserve').value, 10) / 100;
+
+        ids.forEach(function (id) {
+            var t = byTargetId[id], qty = raid.cart[id], pm = pickMethod(t);
+            var line = el('div', null);
+            var head = el('div', { class: 'row' }, targetIcon(t),
+                el('div', { class: 'name' }, targetLabel(t)),
+                el('span', { class: 'qty' },
+                    el('button', { class: 'btn icon', text: '−', onclick: function () { addRaid(id, -1); } }),
+                    el('input', {
+                        type: 'number', min: '1', value: String(qty), onchange: function (e) {
+                            raid.cart[id] = Math.max(1, parseInt(e.target.value, 10) || 1); renderRaid();
+                        }
+                    }),
+                    el('button', { class: 'btn icon', text: '+', onclick: function () { addRaid(id, 1); } })),
+                el('button', { class: 'btn icon', title: 'Убрать', text: '✕', onclick: function () { delete raid.cart[id]; renderRaid(); } }));
+            line.appendChild(head);
+
+            if (pm.best) {
+                var m = pm.best;
+                totals[m.t] = (totals[m.t] || 0) + m.q * qty;
+                if (m.time === null) timeKnown = false; else totalTime += m.time * qty;
+                var alts = pm.list.slice(1, 4).map(function (a) { return a.q + '× ' + itemName(a.t); }).join(' · ');
+                line.appendChild(el('div', { class: 'alts' },
+                    '→ ' + m.q + '× ' + itemName(m.t) + (qty > 1 ? ' на каждую (' + fmt(m.q * qty) + ' всего)' : ''),
+                    alts ? el('div', { text: 'Другие способы: ' + alts }) : null));
+            }
+            else {
+                line.appendChild(el('div', { class: 'alts', text: 'Нет подходящих способов — включите больше взрывчатки.' }));
+            }
+            cart.appendChild(line);
+        });
+
+        /* Итоги */
+        var out = $('#raid-out'); clear(out);
+        var toolIds = Object.keys(totals).sort(function (a, b) { return TOOL_ORDER.indexOf(a) - TOOL_ORDER.indexOf(b); });
+        if (!toolIds.length) { saveHash(); return; }
+
+        var needRaw = {}, rawRoots = {};
+        var tbl = el('table', null, el('tr', null, el('th', { text: 'Взрывчатка' }), el('th', { class: 'num', text: 'Нужно' }),
+            el('th', { class: 'num', text: 'С запасом' })));
+        toolIds.forEach(function (id) {
+            var base = totals[id], withRes = Math.ceil(base * reserve);
+            rawRoots[id] = withRes;
+            tbl.appendChild(el('tr', null,
+                el('td', null, el('span', { style: 'display:inline-flex;gap:8px;align-items:center' }, icon(id), itemName(id))),
+                el('td', { class: 'num', text: fmt(base) }),
+                el('td', { class: 'num', text: fmt(withRes) })));
+        });
+
+        var craftable = {};
+        Object.keys(rawRoots).forEach(function (id) { if (R[id]) craftable[id] = rawRoots[id]; else needRaw[id] = rawRoots[id]; });
+        var ex = expand(craftable, 'raw');
+        Object.keys(ex.raw).forEach(function (id) { needRaw[id] = (needRaw[id] || 0) + ex.raw[id]; });
+
+        var kpis = el('div', { class: 'kpis' },
+            el('div', { class: 'kpi' }, el('div', { class: 'l', text: 'Сера (всего)' }), el('div', { class: 'total', text: fmt(needRaw[SULFUR] || 0) })),
+            el('div', { class: 'kpi' }, el('div', { class: 'l', text: 'Время ломания' }),
+                el('div', { class: 'total', text: timeKnown ? fmtTime(totalTime) : '≥ ' + fmtTime(totalTime) })),
+            el('div', { class: 'kpi' }, el('div', { class: 'l', text: 'Верстак' }),
+                el('div', { class: 'total', text: ex.wbLevel ? 'ур. ' + ex.wbLevel : '—' })));
+        out.appendChild(el('h2', { style: 'margin-top:16px', text: 'Итог' }));
+        out.appendChild(kpis);
+        out.appendChild(tbl);
+
+        var rawTbl = el('table', null, el('tr', null, el('th', { text: 'Сырьё на крафт всего' }), el('th', { class: 'num', text: 'Кол-во' })));
+        Object.keys(needRaw).sort(function (a, b) { return needRaw[b] - needRaw[a]; }).forEach(function (id) {
+            if (rawRoots[id]) return;
+            rawTbl.appendChild(el('tr', null,
+                el('td', null, el('span', { style: 'display:inline-flex;gap:8px;align-items:center' }, icon(id), itemName(id))),
+                el('td', { class: 'num', text: fmt(needRaw[id]) })));
+        });
+        out.appendChild(rawTbl);
+        if (toolIds.some(function (id) { return !R[id]; })) {
+            out.appendChild(el('div', { class: 'muted small', style: 'margin-top:8px',
+                text: 'Часть взрывчаты (например, 40мм HE) не крафтится — только лут, в сырьё не входит.' }));
+        }
+
+        var summary = 'Рейд: ' + ids.map(function (id) { return byTargetId[id].name + '×' + raid.cart[id]; }).join(', ') +
+            ' → ' + toolIds.map(function (id) { return itemName(id).replace(/ \(.*\)/, '') + ' ×' + fmt(rawRoots[id]); }).join(', ') +
+            ' | сера ' + fmt(needRaw[SULFUR] || 0);
+        out.appendChild(actions(summary));
+        saveHash();
+    }
+
+    /* ---------------- Крафт: UI ---------------- */
+    function craftables() {
+        return Object.keys(R).filter(function (id) { return ITEMS[id]; });
+    }
+    function renderCraftSearch() {
+        var q = $('#craft-search').value.trim().toLowerCase();
+        var box = $('#craft-results'); clear(box);
+        var res = craftables().filter(function (id) {
+            if (!q) return true;
+            return itemName(id).toLowerCase().indexOf(q) !== -1 || ITEMS[id][0].toLowerCase().indexOf(q) !== -1 ||
+                ITEMS[id][1].toLowerCase().indexOf(q) !== -1;
+        }).sort(function (a, b) { return itemName(a).localeCompare(itemName(b)); }).slice(0, 60);
+        if (!res.length) { box.appendChild(el('div', { class: 'empty', text: 'Ничего не найдено' })); return; }
+        res.forEach(function (id) {
+            box.appendChild(el('div', { class: 'row' }, icon(id), el('div', { class: 'name', text: itemName(id) }),
+                el('button', { class: 'btn icon', text: '+', title: 'Добавить', onclick: function () { addCraft(id, 1); } })));
+        });
+    }
+    function addCraft(id, n) {
+        craft.cart[id] = Math.max(0, (craft.cart[id] || 0) + n);
+        if (!craft.cart[id]) delete craft.cart[id];
+        renderCraft();
+    }
+    function renderCraft() {
+        var cart = $('#craft-cart'); clear(cart);
+        var out = $('#craft-out'); clear(out);
+        var ids = Object.keys(craft.cart);
+        if (!ids.length) {
+            cart.appendChild(el('div', { class: 'empty', text: 'Добавьте предметы слева' }));
+            saveHash(); return;
+        }
+        ids.forEach(function (id) {
+            cart.appendChild(el('div', { class: 'row' }, icon(id), el('div', { class: 'name', text: itemName(id) }),
+                el('span', { class: 'qty' },
+                    el('button', { class: 'btn icon', text: '−', onclick: function () { addCraft(id, -1); } }),
+                    el('input', {
+                        type: 'number', min: '1', value: String(craft.cart[id]), onchange: function (e) {
+                            craft.cart[id] = Math.max(1, parseInt(e.target.value, 10) || 1); renderCraft();
+                        }
+                    }),
+                    el('button', { class: 'btn icon', text: '+', onclick: function () { addCraft(id, 1); } })),
+                el('button', { class: 'btn icon', text: '✕', title: 'Убрать', onclick: function () { delete craft.cart[id]; renderCraft(); } })));
+        });
+
+        var mode = $('#craft-mode').value;
+        var ex = expand(craft.cart, mode);
+
+        out.appendChild(el('h2', { style: 'margin-top:16px', text: 'Нужно ресурсов' }));
+        out.appendChild(el('div', { class: 'kpis' },
+            el('div', { class: 'kpi' }, el('div', { class: 'l', text: 'Время крафта' }), el('div', { class: 'total', text: fmtTime(ex.time) })),
+            el('div', { class: 'kpi' }, el('div', { class: 'l', text: 'Верстак' }), el('div', { class: 'total', text: ex.wbLevel ? 'ур. ' + ex.wbLevel : 'не нужен' })),
+            el('div', { class: 'kpi' }, el('div', { class: 'l', text: 'Видов ресурсов' }), el('div', { class: 'total', text: String(Object.keys(ex.raw).length) }))));
+
+        var tbl = el('table', null, el('tr', null, el('th', { text: 'Ресурс' }), el('th', { class: 'num', text: 'Кол-во' })));
+        Object.keys(ex.raw).sort(function (a, b) { return ex.raw[b] - ex.raw[a]; }).forEach(function (id) {
+            tbl.appendChild(el('tr', null,
+                el('td', null, el('span', { style: 'display:inline-flex;gap:8px;align-items:center' }, icon(id), itemName(id))),
+                el('td', { class: 'num', text: fmt(ex.raw[id]) })));
+        });
+        out.appendChild(tbl);
+
+        var mids = Object.keys(ex.crafts).filter(function (id) { return !craft.cart[id]; });
+        if (mids.length) {
+            out.appendChild(el('div', { class: 'muted small', style: 'margin-top:12px', text: 'Промежуточные крафты:' }));
+            var t2 = el('table');
+            mids.forEach(function (id) {
+                var y = R[id].y || 1;
+                t2.appendChild(el('tr', null, el('td', { text: itemName(id) }),
+                    el('td', { class: 'num', text: fmt(ex.crafts[id]) + ' крафт.' + (y > 1 ? ' (по ' + y + ' шт.)' : '') })));
+            });
+            out.appendChild(t2);
+        }
+
+        var summary = 'Крафт: ' + ids.map(function (id) { return itemName(id).replace(/ \(.*\)/, '') + '×' + craft.cart[id]; }).join(', ') + ' → ' +
+            Object.keys(ex.raw).sort(function (a, b) { return ex.raw[b] - ex.raw[a]; }).slice(0, 6)
+                .map(function (id) { return itemName(id) + ' ' + fmt(ex.raw[id]); }).join(', ');
+        out.appendChild(actions(summary));
+        saveHash();
+    }
+
+    /* ---------------- Действия: копирование, чат команды, ссылка ---------------- */
+    function actions(summary) {
+        var box = el('div', { class: 'actions' });
+        box.appendChild(el('button', {
+            class: 'btn', text: '📋 Копировать', onclick: function () {
+                (navigator.clipboard ? navigator.clipboard.writeText(summary) : Promise.reject())
+                    .then(function () { toast('Скопировано'); }, function () { toast('Не удалось скопировать'); });
+            }
+        }));
+        box.appendChild(el('button', {
+            class: 'btn', text: '🔗 Ссылка на расчёт', onclick: function () {
+                var url = location.href;
+                (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+                    .then(function () { toast('Ссылка скопирована'); }, function () { toast('Скопируйте адрес из строки браузера'); });
+            }
+        }));
+        var send = el('button', {
+            class: 'btn primary', text: '💬 В чат команды', onclick: function () { sendToTeam(summary); }
+        });
+        box.appendChild(send);
+        return box;
+    }
+
+    function getToken() { try { return localStorage.getItem('mf-clnx-panel-token') || ''; } catch (e) { return ''; } }
+    function authorName() { return ($('#author').value || '').trim(); }
+
+    function ensureSocket(cb) {
+        if (chatSocket) return cb(chatSocket);
+        var s = document.createElement('script');
+        s.src = '/socket.io/socket.io.js';
+        s.onload = function () {
+            try {
+                var token = getToken();
+                chatSocket = window.io({ auth: token ? { token: token } : {}, transports: ['websocket', 'polling'] });
+                chatSocket.on('connect_error', function (err) {
+                    if (err && /unauthorized/.test(err.message)) toast('Нужен токен: откройте панель по ссылке с ?token=…');
+                });
+                cb(chatSocket);
+            } catch (e) { toast('Нет связи с ботом'); }
+        };
+        s.onerror = function () { toast('Нет связи с ботом'); };
+        document.head.appendChild(s);
+    }
+
+    function sendToTeam(text) {
+        ensureSocket(function (sock) {
+            var payload = { message: text.slice(0, 200), author: authorName() };
+            var done = false;
+            var timer = setTimeout(function () { if (!done) toast('Бот не ответил'); }, 5000);
+            function emit() {
+                sock.emit('chat:send', payload, function (r) {
+                    done = true; clearTimeout(timer);
+                    toast(r && r.ok ? 'Отправлено в чат команды' : ((r && r.error) || 'Ошибка отправки'));
+                });
+            }
+            if (sock.connected) emit(); else sock.once('connect', emit);
+        });
+    }
+
+    /* ---------------- Ссылка на состояние (#raid=... / #craft=...) ---------------- */
+    var hashLock = false;
+    function activeTab() { return $('#tab-raid').classList.contains('hidden') ? 'craft' : 'raid'; }
+    function saveHash() {
+        if (hashLock) return;
+        var tab = activeTab(), cart = tab === 'raid' ? raid.cart : craft.cart;
+        var parts = Object.keys(cart).map(function (id) { return encodeURIComponent(id) + '~' + cart[id]; });
+        var h = parts.length ? '#' + tab + '=' + parts.join(',') : '#' + tab;
+        try { history.replaceState(null, '', h); } catch (e) { /* ignore */ }
+    }
+    function loadHash() {
+        var m = /^#(raid|craft)(?:=(.*))?$/.exec(location.hash || '');
+        if (!m) return;
+        hashLock = true;
+        setTab(m[1]);
+        if (m[2]) m[2].split(',').forEach(function (p) {
+            var kv = p.split('~'), id = decodeURIComponent(kv[0]), n = parseInt(kv[1], 10) || 1;
+            if (m[1] === 'raid' && byTargetId[id]) raid.cart[id] = n;
+            if (m[1] === 'craft' && R[id]) craft.cart[id] = n;
+        });
+        hashLock = false;
+    }
+
+    /* ---------------- Вкладки и запуск ---------------- */
+    function setTab(name) {
+        document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === name); });
+        $('#tab-raid').classList.toggle('hidden', name !== 'raid');
+        $('#tab-craft').classList.toggle('hidden', name !== 'craft');
+        saveHash();
+    }
+
+    function buildFilters() {
+        var box = $('#raid-filters'); clear(box);
+        var defs = [['all', 'Все'], ['door', 'Двери'], ['item', 'Предметы']].concat(TIERS.map(function (t) { return ['tier:' + t[0], t[1]]; }));
+        defs.forEach(function (d) {
+            box.appendChild(el('button', {
+                class: 'chip' + (raid.filter === d[0] ? ' on' : ''), text: d[1], onclick: function () {
+                    raid.filter = d[0]; buildFilters(); renderRaidSearch();
+                }
+            }));
+        });
+    }
+    function buildQuick() {
+        var box = $('#raid-quick'); clear(box);
+        QUICK_RAID.forEach(function (name) {
+            var t = TARGETS.filter(function (x) { return x.name === name; })[0];
+            if (t) box.appendChild(el('button', { class: 'chip', text: '+ ' + name, onclick: function () { addRaid(t.id, 1); } }));
+        });
+        var cb = $('#craft-quick'); clear(cb);
+        QUICK_CRAFT.forEach(function (name) {
+            var id = nameToItem[name.toLowerCase()];
+            if (id && R[id]) cb.appendChild(el('button', { class: 'chip', text: '+ ' + itemName(id), onclick: function () { addCraft(id, 1); } }));
+        });
+    }
+    function buildTools() {
+        var box = $('#raid-tools'); clear(box);
+        TOOL_ORDER.forEach(function (id) {
+            var craftableTool = !!R[id];
+            if (raid.tools[id] === undefined) raid.tools[id] = craftableTool;     /* лутовые по умолчанию выключены */
+            box.appendChild(el('button', {
+                class: 'chip' + (raid.tools[id] ? ' on' : ''), text: itemName(id), onclick: function () {
+                    raid.tools[id] = !raid.tools[id]; buildTools(); renderRaid();
+                }
+            }));
+        });
+    }
+
+    function init(data) {
+        DATA = data; R = data.recipes; ITEMS = data.items; TARGETS = data.targets;
+        TARGETS.forEach(function (t) { byTargetId[t.id] = t; });
+        Object.keys(ITEMS).forEach(function (id) { nameToItem[ITEMS[id][0].toLowerCase()] = id; });
+        TARGETS.sort(function (a, b) { return a.name.localeCompare(b.name); });
+
+        $('#author').value = (function () { try { return localStorage.getItem('mf-clnx-author') || ''; } catch (e) { return ''; } })();
+        $('#author').addEventListener('change', function () {
+            try { localStorage.setItem('mf-clnx-author', authorName()); } catch (e) { /* ignore */ }
+        });
+
+        document.querySelectorAll('.tab').forEach(function (b) { b.addEventListener('click', function () { setTab(b.dataset.tab); }); });
+        $('#raid-search').addEventListener('input', renderRaidSearch);
+        $('#craft-search').addEventListener('input', renderCraftSearch);
+        ['#raid-side', '#raid-opt', '#raid-reserve'].forEach(function (s) { $(s).addEventListener('change', renderRaid); });
+        $('#craft-mode').addEventListener('change', renderCraft);
+
+        buildFilters(); buildTools(); buildQuick();
+        loadHash();
+        renderRaidSearch(); renderCraftSearch(); renderRaid(); renderCraft();
+        window.__toolsReady = true;
+    }
+
+    fetch('/tools/data.json').then(function (r) { return r.json(); }).then(init).catch(function (e) {
+        document.querySelector('main').appendChild(el('div', { class: 'empty', text: 'Не удалось загрузить данные калькуляторов: ' + e }));
+    });
+    window.__tools = { expand: function (r, m) { return expand(r, m); }, toolSulfur: function (id) { return toolSulfur(id); } };
+})();
+</script>
+</body>
+</html>

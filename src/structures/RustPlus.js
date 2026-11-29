@@ -307,6 +307,8 @@ class RustPlus extends RustPlusLib {
 
         this.updateEvents(event, text);
 
+        if (!firstPoll) require('../panel/PanelBridge.js').onGameEvent(this, text, event);
+
         if (!firstPoll && setting.discord) {
             await DiscordMessages.sendDiscordEventMessage(this.guildId, this.serverId, text, img, embed_color);
         }

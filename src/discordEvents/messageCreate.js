@@ -55,6 +55,8 @@ module.exports = {
                 message: message.cleanContent
             }));
             await rustplus.sendInGameMessage(`${message.author.username}: ${message.cleanContent}`);
+            require('../panel/PanelBridge.js').onDiscordChat(
+                rustplus.guildId, rustplus.serverId, message.author.username, message.cleanContent);
         }
     },
 }

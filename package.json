@@ -6,7 +6,8 @@
     "scripts": {
         "start": "ts-node --transpile-only .",
         "preinstall": "npx npm-force-resolutions",
-        "test": "tsc --noEmit -p ."
+        "test": "tsc --noEmit -p .",
+        "build:tools": "node scripts/buildToolsData.js"
     },
     "repository": {
         "type": "git",

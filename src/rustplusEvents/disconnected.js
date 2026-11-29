@@ -55,6 +55,8 @@ module.exports = {
         /* Stop all custom timers */
         for (const [id, timer] of Object.entries(rustplus.timers)) timer.timer.stop();
 
+        require('../panel/PanelBridge.js').requestSync(guildId);
+
         if (rustplus.isDeleted) return;
 
         /* Was the disconnection unexpected? */
@@ -69,6 +71,7 @@ module.exports = {
             rustplus.log(client.intlGet(null, 'reconnectingCap'), client.intlGet(null, 'reconnectingToServer'));
 
             delete client.rustplusInstances[guildId];
+            require('../panel/PanelBridge.js').requestSync(guildId);
 
             if (client.rustplusReconnectTimers[guildId]) {
                 clearTimeout(client.rustplusReconnectTimers[guildId]);

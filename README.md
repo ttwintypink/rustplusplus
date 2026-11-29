@@ -62,11 +62,17 @@ The bot ships with a built-in **web panel** — no extra hosting needed. While t
 
 What you get (live sync **Web Panel + Discord + Rust+**):
 
-* Real-time server status: players, queue, map size and seed, connection state.
-* Live event feed: Cargo Ship, Patrol Helicopter, Chinook 47, explosions, smart alarm triggers.
+* Real-time server status: players, queue, map size and seed, wipe time, connection state.
+* Live event feed: Cargo Ship, Patrol Helicopter, Chinook 47, oil rig crates, traveling vendor, explosions, smart alarm triggers.
 * Team list: online / offline / alive, team leader.
 * Smart devices: toggle switches right from the panel, storage monitor expiry.
-* Chat: send messages to the in-game team chat from the browser (the `[MF CLNX]` tag is added automatically, same as Discord).
+* Chat: the in-game team chat, the Discord `teamchat` channel and the panel are one chat. Messages sent from the panel are posted in-game (the `[MF CLNX]` tag is added automatically) **and** mirrored into Discord.
+* **Instant sync**: every change (a switch toggled in Discord, in-game or in the panel, an alarm, a team change, a game event) is pushed to the panel within ~50 ms. A 3 second background poll only acts as a safety net.
+* **Calculators** (`/tools/`, also linked from the panel): a *raid calculator* (what to use, how much, total sulfur, time, with a safety reserve) and a *craft calculator* (raw materials, intermediate crafts, workbench level, time). Results can be copied, shared as a link or sent to the in-game team chat.
+
+The calculator data is generated from the bundled RustLabs tables. After updating `src/staticFiles` run:
+
+    $ npm run build:tools
 
 ### Panel environment variables
 
@@ -94,13 +100,13 @@ or
 
 ## **Running via docker**
 
-    $ docker run --rm -it -v ${pwd}/credentials:/app/credentials -v ${pwd}/instances:/app/instances -v ${pwd}/logs:/app/logs -e RPP_DISCORD_CLIENT_ID=111....1111 -e RPP_DISCORD_TOKEN=token --name rpp ghcr.io/alexemanuelol/rustplusplus
+    $ docker run --rm -it -p 3010:3010 -v ${pwd}/credentials:/app/credentials -v ${pwd}/instances:/app/instances -v ${pwd}/logs:/app/logs -e RPP_DISCORD_CLIENT_ID=111....1111 -e RPP_DISCORD_TOKEN=token -e PANEL_TOKEN=change-me --name rpp ghcr.io/ttwintypink/rustplusplus
 
 or
 
-    $ docker-compose up -d
+    $ docker-compose up -d --build
 
-Make sure you use the correct values for DISCORD_CLIENT_ID as well as DISCORD_TOKEN in the docker command/docker-compose.yml
+`docker-compose.yml` builds this repository (not the upstream image) and publishes the web panel on port `3010`. Make sure you use the correct values for DISCORD_CLIENT_ID, DISCORD_TOKEN and PANEL_TOKEN in the docker command/docker-compose.yml. When using plain `docker run`, add `-p 3010:3010 -e PANEL_TOKEN=...` to reach the panel.
 
 ## **Thanks to**
 

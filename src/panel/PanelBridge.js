@@ -26,9 +26,13 @@ const Path = require('path');
 
 const Branding = require('../util/branding.js');
 
-const POLL_INTERVAL_MS = 3000;
+const POLL_INTERVAL_MS = 3000;      /* Страховочный опрос, основная синхронизация — по событиям */
+const SYNC_DEBOUNCE_MS = 40;        /* Склейка пачки изменений в один патч */
+const PANEL_TOGGLE_TTL_MS = 8000;   /* Сколько ждём эхо переключения из панели */
 const MAX_EVENTS = 150;
 const EVENTS_IN_STATE = 60;
+const MAX_CHAT_LENGTH = 200;
+const MAX_AUTHOR_LENGTH = 32;
 
 /* --- Состояние синхронизации --- */
 const current = {
@@ -44,6 +48,9 @@ const previous = {
     connected: new Object() /* guildId -> bool */
 };
 let io = null;
+let clientRef = null;
+const syncTimers = new Object();    /* guildId -> timeout (дебаунс requestSync) */
+const panelToggles = new Map();     /* serverId:deviceId -> { active, ts } (переключения из панели) */
 let eventCounter = 0;
 const eventHistory = new Array();
 let lastPatchJson = null;
@@ -77,7 +84,8 @@ function intl(client, guildId, id, variables, fallback) {
 function getPosString(rustplus, x, y) {
     try {
         const Map = require('../util/map.js');
-        return Map.getPos(x, y, rustplus.info.correctedMapSize, rustplus);
+        const pos = Map.getPos(x, y, rustplus.info.correctedMapSize, rustplus);
+        return (pos && pos.string) ? pos.string : '';
     }
     catch (e) { /* Карта ещё не загружена */ }
     return '';
@@ -191,7 +199,8 @@ function pollGuild(client, guildId) {
             players: isActive && rustplus.info !== null ? rustplus.info.players : null,
             maxPlayers: isActive && rustplus.info !== null ? rustplus.info.maxPlayers : null,
             queued: isActive && rustplus.info !== null ? rustplus.info.queuedPlayers : null,
-            wipeTs: null,
+            wipeTs: isActive && rustplus.info !== null && rustplus.info.wipeTime ?
+                rustplus.info.wipeTime * 1000 : null,
             nextWipeTs: null,
             mapSize: isActive && rustplus.info !== null ? rustplus.info.mapSize : null,
             seed: isActive && rustplus.info !== null ? rustplus.info.mapSeed : null
@@ -288,82 +297,22 @@ function pollGuild(client, guildId) {
         }
     }
 
-    /* --- Игровые события по маркерам карты --- */
+    /* --- Взрывы по маркерам карты (остальные игровые события приходят
+           мгновенно через RustPlus.sendEvent -> onGameEvent) --- */
     if (connected && rustplus.mapMarkers !== null) {
-        const markers = rustplus.mapMarkers;
-        const counts = {
-            cargo: markers.cargoShips.length,
-            heli: markers.patrolHelicopters.length,
-            ch47: markers.ch47s.length,
-            explosions: markers.markers.filter(m => m.type === 2).length
-        };
-        const prevCounts = previous.markers[guildId];
+        const explosions = rustplus.mapMarkers.markers.filter(m => m.type === 2);
+        const prevExplosions = previous.markers[guildId];
 
-        if (prevCounts) {
-            if (counts.cargo > prevCounts.cargo && markers.cargoShips.length > 0) {
-                const marker = markers.cargoShips[markers.cargoShips.length - 1];
-                emitEvent({
-                    kind: 'cargo', serverId: rustplus.serverId,
-                    title: intl(client, guildId, 'cargoShipEntersMap',
-                        { location: getPosString(rustplus, marker.x, marker.y) },
-                        'Грузовой корабль замечен')
-                });
-            }
-            else if (counts.cargo < prevCounts.cargo) {
-                emitEvent({
-                    kind: 'cargo', serverId: rustplus.serverId,
-                    title: intl(client, guildId, 'cargoShipLeftMap', {},
-                        'Грузовой корабль покинул карту')
-                });
-            }
-
-            if (counts.heli > prevCounts.heli && markers.patrolHelicopters.length > 0) {
-                const marker = markers.patrolHelicopters[markers.patrolHelicopters.length - 1];
-                emitEvent({
-                    kind: 'heli', serverId: rustplus.serverId,
-                    title: intl(client, guildId, 'patrolHelicopterEntersMap',
-                        { location: getPosString(rustplus, marker.x, marker.y) },
-                        'Патрульный вертолёт замечен')
-                });
-            }
-            else if (counts.heli < prevCounts.heli) {
-                const loc = markers.patrolHelicopterDestroyedLocation;
-                emitEvent({
-                    kind: 'heli', serverId: rustplus.serverId,
-                    title: loc !== null ?
-                        intl(client, guildId, 'patrolHelicopterTakenDown', { location: loc },
-                            'Патрульный вертолёт сбит') :
-                        intl(client, guildId, 'patrolHelicopterLeftMap', {},
-                            'Патрульный вертолёт покинул карту')
-                });
-            }
-
-            if (counts.ch47 > prevCounts.ch47 && markers.ch47s.length > 0) {
-                const marker = markers.ch47s[markers.ch47s.length - 1];
-                emitEvent({
-                    kind: 'chinook', serverId: rustplus.serverId,
-                    title: intl(client, guildId, 'chinook47EntersMap',
-                        { location: getPosString(rustplus, marker.x, marker.y) },
-                        'Chinook 47 замечен')
-                });
-            }
-            else if (counts.ch47 < prevCounts.ch47) {
-                emitEvent({
-                    kind: 'chinook', serverId: rustplus.serverId,
-                    title: intl(client, guildId, 'chinook47LeftMap', {},
-                        'Chinook 47 покинул карту')
-                });
-            }
-
-            if (counts.explosions > prevCounts.explosions) {
-                emitEvent({
-                    kind: 'explosion', serverId: rustplus.serverId, important: true,
-                    title: intl(client, guildId, 'raidDetected', {}, 'Взрыв зафиксирован')
-                });
-            }
+        if (prevExplosions !== undefined && explosions.length > prevExplosions) {
+            const marker = explosions[explosions.length - 1];
+            const location = getPosString(rustplus, marker.x, marker.y);
+            emitEvent({
+                kind: 'explosion', serverId: rustplus.serverId, important: true,
+                title: intl(client, guildId, 'raidDetected', {}, 'Взрыв зафиксирован'),
+                message: location
+            });
         }
-
-        previous.markers[guildId] = counts;
+        previous.markers[guildId] = explosions.length;
     }
 }
 
@@ -378,9 +327,16 @@ function pollDevice(client, guildId, list, prevMap, deviceState) {
     else {
         /* Переключатель изменил состояние → событие */
         if (device.type === 'switch' && device.active !== deviceState.active) {
+            const toggleKey = `${device.serverId}:${device.id}`;
+            const toggle = panelToggles.get(toggleKey);
+            const fromPanel = toggle !== undefined && toggle.active === deviceState.active &&
+                Date.now() - toggle.ts < PANEL_TOGGLE_TTL_MS;
+            if (fromPanel) panelToggles.delete(toggleKey);
+
             emitEvent({
                 kind: 'switch', serverId: device.serverId,
-                title: `${device.name} — ${deviceState.active ? 'ON' : 'OFF'}`
+                title: `${device.name} — ${deviceState.active ? 'ON' : 'OFF'}`,
+                ...(fromPanel ? { byPanel: true, actor: toggle.actor } : {})
             });
         }
         /* Сработала тревога → событие */
@@ -395,6 +351,70 @@ function pollDevice(client, guildId, list, prevMap, deviceState) {
     }
 
     prevMap[deviceState.id] = { ...device };
+}
+
+/* ============================================================
+ * Мгновенная синхронизация (вызывается из ядра бота)
+ * ============================================================ */
+
+function sanitizeAuthor(value) {
+    if (typeof value !== 'string') return '';
+    return value.replace(/[\u0000-\u001f\u007f<>@]/g, '').trim().slice(0, MAX_AUTHOR_LENGTH);
+}
+
+/* Запросить немедленный опрос гильдии и отправку патча панели.
+   Пачка вызовов в пределах SYNC_DEBOUNCE_MS склеивается в один опрос. */
+function requestSync(guildId) {
+    if (clientRef === null || io === null) return;
+    const key = guildId || '*';
+    if (syncTimers[key] !== undefined) return;
+
+    syncTimers[key] = setTimeout(() => {
+        delete syncTimers[key];
+        try {
+            if (!clientRef.isReady()) return;
+            if (guildId) {
+                pollGuild(clientRef, guildId);
+            }
+            else {
+                for (const guild of clientRef.guilds.cache) pollGuild(clientRef, guild[0]);
+            }
+            pushPatch();
+        }
+        catch (e) {
+            clientRef.log(clientRef.intlGet(null, 'errorCap'), `Panel bridge sync error: ${e}`, 'error');
+        }
+    }, SYNC_DEBOUNCE_MS);
+}
+
+/* Игровое событие (RustPlus.sendEvent): груз, вертолёт, Chinook, вышки, торговцы... */
+function onGameEvent(rustplus, text, event) {
+    if (io === null) return;
+    const kinds = { cargo: 'cargo', heli: 'heli', chinook: 'chinook' };
+    emitEvent({
+        kind: kinds[event] || 'system',
+        serverId: rustplus.serverId,
+        title: `${text}`
+    });
+    requestSync(rustplus.guildId);
+}
+
+/* Сообщение из командного чата игры */
+function onTeamMessage(guildId, serverId, message) {
+    if (io === null) return;
+    emitEvent({
+        kind: 'chat', serverId: serverId, source: 'game',
+        actor: message.name, title: message.name, message: message.message
+    });
+}
+
+/* Сообщение из Discord-канала teamchat, отправленное в игру */
+function onDiscordChat(guildId, serverId, username, text) {
+    if (io === null) return;
+    emitEvent({
+        kind: 'chat', serverId: serverId, source: 'discord',
+        actor: `${username} (Discord)`, title: `${username} (Discord)`, message: text
+    });
 }
 
 /* ============================================================
@@ -465,6 +485,14 @@ function sendFile(res, filePath, cacheable) {
     Fs.createReadStream(filePath).pipe(res);
 }
 
+/* Исходников собранной Next.js-панели в репозитории нет, поэтому ссылку на
+   калькуляторы подмешиваем в главную страницу на лету. */
+const TOOLS_LINK_HTML =
+    '<a href="/tools/" id="mf-tools-link" style="position:fixed;left:14px;bottom:14px;z-index:2147483000;' +
+    'background:#f37738;color:#1a0e06;font:700 13px/1 system-ui,sans-serif;padding:11px 15px;' +
+    'border-radius:999px;text-decoration:none;box-shadow:0 4px 18px #0008">' +
+    '\u{1F9EE} Калькуляторы</a>';
+
 function sendHtml(res, name, code) {
     const filePath = Path.join(STATIC_ROOT, name);
     if (!Fs.existsSync(filePath)) {
@@ -472,11 +500,18 @@ function sendHtml(res, name, code) {
         res.end('MF CLNX panel build not found (src/panel/public)');
         return;
     }
+
+    let body = Fs.readFileSync(filePath, 'utf8');
+    if (name === 'index.html' && body.indexOf('mf-tools-link') === -1) {
+        body = body.indexOf('</body>') !== -1 ?
+            body.replace('</body>', () => TOOLS_LINK_HTML + '</body>') : body + TOOLS_LINK_HTML;
+    }
+
     res.writeHead(code === undefined ? 200 : code, {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'no-cache'
     });
-    Fs.createReadStream(filePath).pipe(res);
+    res.end(body);
 }
 
 function handlePanelRequest(req, res) {
@@ -510,9 +545,23 @@ function handlePanelRequest(req, res) {
 
     /* Защита от выхода за пределы public/ */
     const filePath = Path.normalize(Path.join(STATIC_ROOT, urlPath));
-    if (!filePath.startsWith(STATIC_ROOT)) {
+    if (filePath !== STATIC_ROOT && !filePath.startsWith(STATIC_ROOT + Path.sep)) {
         res.writeHead(403, { 'Content-Type': 'text/plain' });
         res.end('Forbidden');
+        return;
+    }
+
+    /* /tools -> /tools/ (чтобы работали относительные пути) */
+    if (urlPath === '/tools') {
+        res.writeHead(301, { Location: '/tools/' });
+        res.end();
+        return;
+    }
+
+    /* Каталог с index.html (например /tools/) */
+    if (urlPath !== '/' && Fs.existsSync(filePath) && Fs.statSync(filePath).isDirectory() &&
+        Fs.existsSync(Path.join(filePath, 'index.html'))) {
+        sendFile(res, Path.join(filePath, 'index.html'), false);
         return;
     }
 
@@ -532,7 +581,13 @@ function handlePanelRequest(req, res) {
 }
 
 module.exports = {
+    requestSync: requestSync,
+    onGameEvent: onGameEvent,
+    onTeamMessage: onTeamMessage,
+    onDiscordChat: onDiscordChat,
+
     start: function (client) {
+        clientRef = client;
         const port = parseInt(process.env.PANEL_PORT || '3010', 10);
         const host = process.env.PANEL_HOST || '0.0.0.0';
         const token = process.env.PANEL_TOKEN || null;
@@ -563,11 +618,21 @@ module.exports = {
 
         io.on('connection', (socket) => {
             client.log(client.intlGet(null, 'infoCap'), `Panel connected: ${socket.id}`);
+
+            /* Свежий опрос перед отправкой состояния: новая панель не должна ждать цикл */
+            try {
+                if (client.isReady()) {
+                    for (const guild of client.guilds.cache) pollGuild(client, guild[0]);
+                }
+            }
+            catch (e) { /* Отдадим то, что есть */ }
             socket.emit('panel:state', buildState());
 
             /* Переключение умного устройства из панели */
             socket.on('device:toggle', async (data, ack) => {
+                let toggleKey = null;
                 try {
+                    data = data || {};
                     const target = findSwitch(client, data.serverId, data.deviceId);
                     if (target === null) {
                         if (ack) ack({ ok: false, error: 'Устройство не найдено' });
@@ -575,29 +640,55 @@ module.exports = {
                     }
 
                     const { rustplus, guildId, name } = target;
-                    const response = await rustplus.turnSmartSwitchAsync(data.deviceId, data.active);
+                    const active = data.active === true;
+                    const actor = sanitizeAuthor(data.author) || 'Панель';
+
+                    /* Помечаем переключение, чтобы эхо от сервера не дублировало событие */
+                    toggleKey = `${data.serverId}:${data.deviceId}`;
+                    panelToggles.set(toggleKey, { active: active, ts: Date.now(), actor: actor });
+                    setTimeout(() => {
+                        const pending = panelToggles.get(toggleKey);
+                        if (pending !== undefined && Date.now() - pending.ts >= PANEL_TOGGLE_TTL_MS) {
+                            panelToggles.delete(toggleKey);
+                        }
+                    }, PANEL_TOGGLE_TTL_MS + 100);
+
+                    const response = await rustplus.turnSmartSwitchAsync(data.deviceId, active);
                     const ok = await rustplus.isResponseValid(response);
 
                     if (ok) {
-                        emitEvent({
-                            kind: 'switch', serverId: data.serverId, byPanel: true,
-                            actor: Branding.developer, title: `${name} — ${data.active ? 'ON' : 'OFF'}`
-                        });
-                        if (ack) ack({ ok: true, eventId: eventHistory[eventHistory.length - 1].id });
+                        /* Состояние не изменилось -> эха не будет, событие шлём сразу.
+                           Иначе его создаст опрос (pollDevice) с пометкой byPanel. */
+                        const known = (current.devices[guildId] || []).find(
+                            d => `${d.id}` === `${data.deviceId}` &&
+                                String(d.serverId) === String(data.serverId));
+                        if (known !== undefined && known.active === active &&
+                            panelToggles.has(toggleKey)) {
+                            panelToggles.delete(toggleKey);
+                            emitEvent({
+                                kind: 'switch', serverId: data.serverId, byPanel: true,
+                                actor: actor, title: `${name} — ${active ? 'ON' : 'OFF'}`
+                            });
+                        }
+                        requestSync(guildId);
+                        if (ack) ack({ ok: true });
                     }
-                    else if (ack) {
-                        ack({ ok: false, error: 'Сервер не подтвердил команду' });
+                    else {
+                        panelToggles.delete(toggleKey);
+                        if (ack) ack({ ok: false, error: 'Сервер не подтвердил команду' });
                     }
                 }
                 catch (e) {
+                    if (toggleKey !== null) panelToggles.delete(toggleKey);
                     if (ack) ack({ ok: false, error: `${e}` });
                 }
             });
 
-            /* Сообщение в командный чат Rust из панели */
-            socket.on('chat:send', (data, ack) => {
+            /* Сообщение в командный чат Rust из панели (дублируется в Discord teamchat) */
+            socket.on('chat:send', async (data, ack) => {
                 try {
-                    const text = `${data.message || ''}`.trim().slice(0, 200);
+                    data = data || {};
+                    const text = `${data.message || ''}`.trim().slice(0, MAX_CHAT_LENGTH);
                     if (text.length === 0) {
                         if (ack) ack({ ok: false, error: 'Пустое сообщение' });
                         return;
@@ -609,16 +700,28 @@ module.exports = {
                         return;
                     }
 
+                    const author = sanitizeAuthor(data.author) || 'Панель';
+
                     /* Тег [MF CLNX] добавляется автоматически в sendInGameMessage */
-                    rustplus.sendInGameMessage(text);
+                    rustplus.sendInGameMessage(`${author}: ${text}`);
+
+                    /* Зеркалим в Discord teamchat, иначе сообщение видно только в игре.
+                       Упоминания @everyone/@here обезвреживаем. */
+                    try {
+                        const DiscordMessages = require('../discordTools/discordMessages.js');
+                        await DiscordMessages.sendTeamChatMessage(rustplus.guildId, {
+                            steamId: 'panel',
+                            name: `${author} (Панель)`,
+                            message: text.replace(/@(everyone|here)/gi, '@\u200b$1')
+                        });
+                    }
+                    catch (e) { /* Канал teamchat может быть недоступен */ }
 
                     emitEvent({
-                        kind: 'chat', serverId: rustplus.serverId, byPanel: true,
-                        actor: `${Branding.developer} (Панель)`,
-                        title: `${Branding.developer} (Панель)`,
-                        message: text
+                        kind: 'chat', serverId: rustplus.serverId, byPanel: true, source: 'panel',
+                        actor: `${author} (Панель)`, title: `${author} (Панель)`, message: text
                     });
-                    if (ack) ack({ ok: true, eventId: eventHistory[eventHistory.length - 1].id });
+                    if (ack) ack({ ok: true });
                 }
                 catch (e) {
                     if (ack) ack({ ok: false, error: `${e}` });

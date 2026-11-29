@@ -108,6 +108,7 @@ module.exports = {
         await PollingHandler.pollingHandler(rustplus, client);
         rustplus.pollingTaskId = setInterval(PollingHandler.pollingHandler, client.pollingIntervalMs, rustplus, client);
         rustplus.isOperational = true;
+        require('../panel/PanelBridge.js').requestSync(rustplus.guildId);
 
         rustplus.updateLeaderRustPlusLiteInstance();
     },
