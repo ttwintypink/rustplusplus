@@ -25,6 +25,7 @@ const Translate = require('translate');
 
 const Client = require('../../index.ts');
 const Config = require('../../config');
+const Branding = require('../util/branding.js');
 const Constants = require('../util/constants.js');
 const Decay = require('../util/decay.js');
 const DiscordEmbeds = require('../discordTools/discordEmbeds');
@@ -2042,7 +2043,7 @@ class RustPlus extends RustPlusLib {
         }
 
         const trademark = this.generalSettings.trademark;
-        const trademarkString = (trademark === 'NOT SHOWING') ? '' : `${trademark} | `;
+        const trademarkString = Branding.getInGamePrefix(trademark);
         const messageMaxLength = Constants.MAX_LENGTH_TEAM_MESSAGE - trademarkString.length;
         const leftLength = `...xxx ${Client.client.intlGet(this.guildId, 'more')}.`.length;
 

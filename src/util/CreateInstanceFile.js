@@ -21,6 +21,7 @@
 const Fs = require('fs');
 const Path = require('path');
 
+const Branding = require('../util/branding.js');
 const InstanceUtils = require('../util/instanceUtils.js');
 
 module.exports = (client, guild) => {
@@ -91,6 +92,11 @@ module.exports = (client, guild) => {
                 if (!instance.generalSettings.hasOwnProperty(key)) {
                     instance.generalSettings[key] = value;
                 }
+            }
+
+            /* Migrate the old rustplusplus default to the MF CLNX clan tag. */
+            if (instance.generalSettings.trademark === 'rustplusplus') {
+                instance.generalSettings.trademark = Branding.tag;
             }
         }
 

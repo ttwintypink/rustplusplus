@@ -19,9 +19,9 @@
 */
 
 const Discord = require('discord.js');
-const Path = require('path');
 
 const BattlemetricsHandler = require('../handlers/battlemetricsHandler.js');
+const Branding = require('../util/branding.js');
 const Config = require('../../config');
 
 module.exports = {
@@ -39,22 +39,16 @@ module.exports = {
             name: client.user.tag
         }));
 
-        try {
-            await client.user.setUsername(Config.discord.username);
-        }
-        catch (e) {
-            client.log(client.intlGet(null, 'warningCap'), client.intlGet(null, 'ignoreSetUsername'));
-        }
-
-        try {
-            await client.user.setAvatar(Path.join(__dirname, '..', 'resources/images/rustplusplus_logo.png'));
-        }
-        catch (e) {
-            client.log(client.intlGet(null, 'warningCap'), client.intlGet(null, 'ignoreSetAvatar'));
-        }
+        /* The bot never changes its own username, avatar or server nickname.
+           Name, username and avatar are managed manually in the Discord Developer
+           Portal, the nickname is managed in the server settings. */
 
         client.user.setPresence({
-            activities: [{ name: '/help', type: Discord.ActivityType.Listening }],
+            activities: [{
+                name: 'Custom Status',
+                type: Discord.ActivityType.Custom,
+                state: `${Branding.botName} | /help`
+            }],
             status: 'online'
         });
 
@@ -63,12 +57,6 @@ module.exports = {
         for (let guildArray of client.guilds.cache) {
             const guild = guildArray[1];
 
-            try {
-                await guild.members.me.setNickname(Config.discord.username);
-            }
-            catch (e) {
-                client.log(client.intlGet(null, 'warningCap'), client.intlGet(null, 'ignoreSetNickname'));
-            }
             await client.syncCredentialsWithUsers(guild);
             await client.setupGuild(guild);
         }

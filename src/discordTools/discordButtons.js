@@ -22,6 +22,7 @@ const Discord = require('discord.js');
 
 const Constants = require('../util/constants.js');
 const Client = require('../../index.ts');
+const Branding = require('../util/branding.js');
 const Config = require('../../config');
 
 const SUCCESS = Discord.ButtonStyle.Success;
@@ -499,25 +500,25 @@ module.exports = {
             new Discord.ActionRowBuilder().addComponents(
                 module.exports.getButton({
                     style: Discord.ButtonStyle.Link,
-                    label: 'DEVELOPER',
-                    url: 'https://github.com/alexemanuelol'
+                    label: `DEVELOPER • ${Branding.developer}`,
+                    url: Branding.developerUrl
                 }),
                 module.exports.getButton({
                     style: Discord.ButtonStyle.Link,
                     label: 'REPOSITORY',
-                    url: 'https://github.com/alexemanuelol/rustplusplus'
+                    url: Branding.repository
                 })
             ),
             new Discord.ActionRowBuilder().addComponents(
                 module.exports.getButton({
                     style: Discord.ButtonStyle.Link,
                     label: 'DOCUMENTATION',
-                    url: 'https://github.com/alexemanuelol/rustplusplus/blob/master/docs/documentation.md'
+                    url: Branding.documentation
                 }),
                 module.exports.getButton({
                     style: Discord.ButtonStyle.Link,
                     label: 'CREDENTIALS',
-                    url: 'https://github.com/alexemanuelol/rustplusplus-Credential-Application/releases/v1.4.0'
+                    url: Branding.credentials
                 })
             )];
     },

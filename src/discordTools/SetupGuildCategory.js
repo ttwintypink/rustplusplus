@@ -20,6 +20,7 @@
 
 const DiscordTools = require('../discordTools/discordTools.js');
 const PermissionHandler = require('../handlers/permissionHandler.js');
+const Branding = require('../util/branding.js');
 
 module.exports = async (client, guild) => {
     const instance = client.getInstance(guild.id);
@@ -29,9 +30,18 @@ module.exports = async (client, guild) => {
         category = DiscordTools.getCategoryById(guild.id, instance.channelId.category);
     }
     if (category === undefined) {
-        category = await DiscordTools.addCategory(guild.id, 'rustplusplus');
+        category = await DiscordTools.addCategory(guild.id, Branding.botName);
         instance.channelId.category = category.id;
         client.setInstance(guild.id, instance);
+    }
+    else if (category.name === 'rustplusplus') {
+        try {
+            await category.setName(Branding.botName);
+        }
+        catch (e) {
+            client.log(client.intlGet(null, 'warningCap'),
+                `Could not rename the category to ${Branding.botName}.`);
+        }
     }
 
     const perms = PermissionHandler.getPermissionsReset(client, guild, false);

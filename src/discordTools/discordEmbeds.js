@@ -25,6 +25,7 @@ const Constants = require('../util/constants.js');
 const DiscordTools = require('./discordTools.js');
 const InstanceUtils = require('../util/instanceUtils.js');
 const Timer = require('../util/timer');
+const Branding = require('../util/branding.js');
 const Config = require('../../config');
 
 function isValidUrl(url) {
@@ -43,7 +44,7 @@ module.exports = {
         if (options.hasOwnProperty('image')) embed.setImage(options.image);
         if (options.hasOwnProperty('url') && options.url !== '') embed.setURL(options.url);
         if (options.hasOwnProperty('author')) embed.setAuthor(options.author);
-        if (options.hasOwnProperty('footer')) embed.setFooter(options.footer);
+        embed.setFooter(Branding.getFooter(options.footer));
         if (options.hasOwnProperty('timestamp')) embed.setTimestamp();
         if (options.hasOwnProperty('fields')) embed.setFields(...options.fields);
 
@@ -1045,12 +1046,15 @@ module.exports = {
     },
 
     getHelpEmbed: function (guildId) {
-        const repository = 'https://github.com/alexemanuelol/rustplusplus';
+        const repository = Branding.repository;
         const credentials = `${repository}/blob/master/docs/credentials.md`;
         const pairServer = `${repository}/blob/master/docs/pair_and_connect_to_server.md`;
         const commands = `${repository}/blob/master/docs/commands.md`;
 
         const description =
+            `**${Client.client.intlGet(guildId, 'helpClan')}:** ${Branding.clanName}\n` +
+            `**${Client.client.intlGet(guildId, 'helpDeveloper')}:** ` +
+            `[${Branding.developer}](${Branding.developerUrl})\n\n` +
             `→ [${Client.client.intlGet(guildId, 'commandsHelpHowToCredentials')}](${credentials})\n` +
             `→ [${Client.client.intlGet(guildId, 'commandsHelpHowToPairServer')}](${pairServer})\n` +
             `→ [${Client.client.intlGet(guildId, 'commandsHelpCommandList')}](${commands})`;
@@ -1058,7 +1062,7 @@ module.exports = {
         return module.exports.getEmbed({
             color: Constants.COLOR_DEFAULT,
             timestamp: true,
-            title: `rustplusplus Help`,
+            title: `${Branding.botName} Help`,
             description: description
         });
     },

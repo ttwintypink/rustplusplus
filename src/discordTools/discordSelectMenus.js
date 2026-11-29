@@ -25,6 +25,7 @@ const Path = require('path');
 const Client = require('../../index.ts');
 const Constants = require('../util/constants.js');
 const Languages = require('../util/languages.js');
+const Branding = require('../util/branding.js');
 
 module.exports = {
     getSelectMenu: function (options = {}) {
@@ -114,32 +115,25 @@ module.exports = {
                     Client.client.intlGet(guildId, 'notShowingCap') : trademark}`,
                 options: [
                     {
-                        label: 'rustplusplus',
+                        label: Branding.tag,
                         description: Client.client.intlGet(guildId, 'trademarkShownBeforeMessage', {
-                            trademark: 'rustplusplus'
+                            trademark: Branding.tag
                         }),
-                        value: 'rustplusplus'
+                        value: Branding.tag
                     },
                     {
-                        label: 'Rust++',
+                        label: '[MF]',
                         description: Client.client.intlGet(guildId, 'trademarkShownBeforeMessage', {
-                            trademark: 'Rust++'
+                            trademark: '[MF]'
                         }),
-                        value: 'Rust++'
+                        value: '[MF]'
                     },
                     {
-                        label: 'R++',
+                        label: 'MF',
                         description: Client.client.intlGet(guildId, 'trademarkShownBeforeMessage', {
-                            trademark: 'R++'
+                            trademark: 'MF'
                         }),
-                        value: 'R++'
-                    },
-                    {
-                        label: 'RPP',
-                        description: Client.client.intlGet(guildId, 'trademarkShownBeforeMessage', {
-                            trademark: 'RPP'
-                        }),
-                        value: 'RPP'
+                        value: 'MF'
                     },
                     {
                         label: Client.client.intlGet(guildId, 'notShowingCap'),
